@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker volumes and data
+hadoop/
+spark/
+airflow/logs/
+airflow/plugins/
+jupyter/notebooks/.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+*_BACKUP.py
+
+# Docker
+docker-compose.override.yml
