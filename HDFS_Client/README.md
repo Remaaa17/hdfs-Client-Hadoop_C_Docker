@@ -4,7 +4,7 @@ Modern GUI application for managing Hadoop Distributed File System (HDFS) with i
 
 ## Features
 
-### 🎨 Modern GUI Interface
+### Modern GUI Interface
 - **File Browser** - Navigate HDFS directories with intuitive GUI
 - **File Operations** - Upload, download, delete, rename files and folders
 - **Real-time Status** - Live connection status and file system statistics
@@ -12,14 +12,14 @@ Modern GUI application for managing Hadoop Distributed File System (HDFS) with i
 - **Search & Filter** - Quick search through files and directories
 - **Drag & Drop** - Easy file management interface
 
-### 💻 Integrated Docker Terminal
+### Integrated Docker Terminal
 - **Real Bash Terminal** - Execute any command directly in Docker namenode container
 - **Full Hadoop Ecosystem Support** - HDFS, YARN, MapReduce commands
 - **Command History** - Use UP/DOWN arrows to navigate previous commands
 - **Real Error Messages** - See actual bash/Hadoop errors for debugging
 - **Pipes & Redirects** - Full bash functionality with pipes and output redirection
 
-### 📁 HDFS Operations
+### HDFS Operations
 - List files and directories with detailed information
 - Create, delete, rename folders
 - Upload files from local system to HDFS
@@ -27,7 +27,7 @@ Modern GUI application for managing Hadoop Distributed File System (HDFS) with i
 - View file content directly in GUI
 - Manage file permissions and ownership
 
-### 🗺️ MapReduce Support
+### MapReduce Support
 - Run MapReduce jobs directly from terminal
 - Built-in examples (WordCount, Pi calculation, TeraSort)
 - View job status and logs
@@ -41,10 +41,9 @@ Modern GUI application for managing Hadoop Distributed File System (HDFS) with i
 - **8 GB RAM** minimum - Hardware requirement
 - **20 GB Disk Space** - Storage for containers and data
 
-📖 **For detailed requirements, see:**
-- 🚀 [QUICK_START.md](QUICK_START.md) - Get running in 5 minutes
-- 📋 [SYSTEM_REQUIREMENTS.md](SYSTEM_REQUIREMENTS.md) - Complete setup guide for any laptop
-- 📝 [SETUP_SUMMARY.txt](SETUP_SUMMARY.txt) - Quick reference summary
+**For detailed requirements, see:**
+- [QUICK_START.md](QUICK_START.md) - Get running in 5 minutes
+- [SYSTEM_REQUIREMENTS.md](SYSTEM_REQUIREMENTS.md) - Complete setup guide for any laptop
 
 ## Installation
 
@@ -335,13 +334,13 @@ Developed for Big Data processing and HDFS management
 ## Version History
 
 ### v2.0.0 (Latest)
-- ✨ Real Docker terminal integration
-- ✨ Command history with UP/DOWN arrows
-- ✨ Full Hadoop ecosystem support
-- ✨ Light/Dark theme toggle
-- ✨ Improved error handling
-- 🐛 Fixed file download functionality
-- 🐛 Fixed light mode text visibility
+- Real Docker terminal integration
+- Command history with UP/DOWN arrows
+- Full Hadoop ecosystem support
+- Light/Dark theme toggle
+- Improved error handling
+- Fixed file download functionality
+- Fixed light mode text visibility
 
 ### v1.0.0
 - Initial release
