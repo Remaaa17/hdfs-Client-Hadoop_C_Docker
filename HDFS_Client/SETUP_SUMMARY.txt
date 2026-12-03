@@ -1,0 +1,350 @@
+═══════════════════════════════════════════════════════════════════════
+           HDFS CLIENT - WHAT'S NEEDED ON ANY LAPTOP
+═══════════════════════════════════════════════════════════════════════
+
+🎯 QUICK ANSWER - 3 THINGS NEEDED:
+═══════════════════════════════════════════════════════════════════════
+
+1. Docker Desktop          ← Run Hadoop containers
+2. Python 3.7+            ← Run the GUI application  
+3. 8 GB RAM minimum       ← Hardware requirement
+
+
+📋 DETAILED REQUIREMENTS:
+═══════════════════════════════════════════════════════════════════════
+
+HARDWARE:
+─────────────────────────────────────────────────────────────────────
+✓ CPU: 4 cores minimum (8 cores recommended)
+✓ RAM: 8 GB minimum (16 GB recommended)
+✓ Disk: 20 GB free space
+  - 5 GB for Docker images
+  - 10 GB for HDFS data
+  - 5 GB for operations
+✓ Network: Internet (for initial download)
+
+
+SOFTWARE:
+─────────────────────────────────────────────────────────────────────
+✓ Docker Desktop (latest version)
+  Windows: https://www.docker.com/products/docker-desktop/
+  macOS:   https://www.docker.com/products/docker-desktop/
+  Linux:   https://docs.docker.com/engine/install/
+
+✓ Python 3.7+ (Python 3.8, 3.9, 3.10, or 3.11)
+  Download: https://www.python.org/downloads/
+
+✓ Git (optional - for cloning)
+  Download: https://git-scm.com/downloads/
+  Alternative: Download ZIP from GitHub
+
+
+PYTHON LIBRARIES (auto-installed):
+─────────────────────────────────────────────────────────────────────
+✓ customtkinter==5.2.2    ← Modern GUI
+✓ requests==2.31.0        ← HTTP client for HDFS API
+✓ pillow==10.0.0          ← Image handling
+
+Install with: pip install -r requirements.txt
+
+
+═══════════════════════════════════════════════════════════════════════
+📥 WHAT TO DOWNLOAD/INSTALL
+═══════════════════════════════════════════════════════════════════════
+
+STEP 1 - DOCKER DESKTOP:
+─────────────────────────────────────────────────────────────────────
+Download link: https://www.docker.com/products/docker-desktop/
+
+Windows users:
+  → Enable WSL 2 during installation
+  → Restart after installation
+  
+macOS users:
+  → Requires macOS 10.15+ (Catalina or newer)
+  → Grant permissions when prompted
+
+Linux users:
+  → Install Docker Engine + Docker Compose
+  → Add user to docker group
+
+
+STEP 2 - PYTHON:
+─────────────────────────────────────────────────────────────────────
+Download link: https://www.python.org/downloads/
+
+IMPORTANT for Windows:
+  ⚠️  Check "Add Python to PATH" during installation!
+
+Verify after install:
+  python --version    (or python3 --version)
+  pip --version       (or pip3 --version)
+
+
+STEP 3 - PROJECT FILES:
+─────────────────────────────────────────────────────────────────────
+GitHub: https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker
+
+Option A - With Git:
+  git clone https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker.git
+
+Option B - Without Git:
+  1. Go to GitHub link above
+  2. Click green "Code" button
+  3. Click "Download ZIP"
+  4. Extract ZIP file
+
+
+═══════════════════════════════════════════════════════════════════════
+🚀 SETUP PROCESS (5 STEPS)
+═══════════════════════════════════════════════════════════════════════
+
+1. Install Docker Desktop        (5 minutes)
+   └─ Start Docker Desktop
+   └─ Verify: docker --version
+
+2. Install Python 3.7+           (3 minutes)
+   └─ Check "Add to PATH"
+   └─ Verify: python --version
+
+3. Get Project Files             (2 minutes)
+   └─ Clone or download ZIP
+   └─ Extract to your folder
+
+4. Install Python Libraries      (2 minutes)
+   └─ cd HDFS_Client
+   └─ pip install -r requirements.txt
+
+5. Start Docker Containers       (3 minutes)
+   └─ cd docker
+   └─ docker-compose up -d
+   └─ Wait 2 minutes
+
+Total time: ~15 minutes
+
+
+═══════════════════════════════════════════════════════════════════════
+▶️  HOW TO RUN
+═══════════════════════════════════════════════════════════════════════
+
+FIRST TIME:
+─────────────────────────────────────────────────────────────────────
+# Start Docker containers
+cd docker
+docker-compose up -d
+
+# Wait 2 minutes for containers to be healthy
+docker ps
+
+# Run application
+cd ../HDFS_Client
+python main.py
+
+
+DAILY USAGE:
+─────────────────────────────────────────────────────────────────────
+# If containers stopped:
+cd docker
+docker-compose start
+
+# Run application
+cd ../HDFS_Client
+python main.py
+
+# When done:
+docker-compose stop
+
+
+═══════════════════════════════════════════════════════════════════════
+✅ VERIFICATION CHECKLIST
+═══════════════════════════════════════════════════════════════════════
+
+Before running, make sure:
+
+□ Docker Desktop is running (green icon)
+□ docker --version shows version 20.x or higher
+□ python --version shows Python 3.7+
+□ pip --version works
+□ Project files downloaded/cloned
+□ docker-compose up -d completed successfully
+□ docker ps shows 2 containers as "healthy"
+□ Port 9870 is not used by other apps
+
+
+═══════════════════════════════════════════════════════════════════════
+🌍 WORKS ON
+═══════════════════════════════════════════════════════════════════════
+
+✅ Windows 10/11 (64-bit)
+✅ macOS 10.15+ (Catalina or newer)
+✅ Linux (Ubuntu 20.04+, CentOS 8+, Debian, etc.)
+
+
+TESTED ON:
+─────────────────────────────────────────────────────────────────────
+✓ Windows 11 Pro
+✓ macOS Monterey
+✓ Ubuntu 22.04 LTS
+
+
+═══════════════════════════════════════════════════════════════════════
+🔥 COMMON ISSUES & QUICK FIXES
+═══════════════════════════════════════════════════════════════════════
+
+ISSUE: Docker won't start
+FIX:   Windows → Enable Virtualization in BIOS
+       macOS → Check System Preferences permissions
+       Linux → sudo systemctl start docker
+
+ISSUE: "Port 9870 already in use"
+FIX:   Kill process using port or change port in docker-compose.yml
+
+ISSUE: Container not healthy
+FIX:   Wait 3 minutes, then: docker-compose restart
+
+ISSUE: "Module not found" error
+FIX:   pip install -r requirements.txt --force-reinstall
+
+ISSUE: Permission denied (Linux)
+FIX:   sudo usermod -aG docker $USER
+       newgrp docker
+
+ISSUE: Cannot connect to HDFS
+FIX:   Wait 2-3 minutes after starting containers
+       Check: docker ps (both should be healthy)
+
+
+═══════════════════════════════════════════════════════════════════════
+📊 RESOURCE USAGE
+═══════════════════════════════════════════════════════════════════════
+
+CPU Usage:
+  Idle:              20-30%
+  MapReduce running: 60-80%
+
+RAM Usage:
+  Docker containers: 2-4 GB
+  Python GUI:        ~200 MB
+  Total needed:      8 GB minimum
+
+Disk Usage:
+  Docker images:     ~5 GB
+  Hadoop data:       Variable (depends on your data)
+  Total recommended: 20 GB free
+
+
+═══════════════════════════════════════════════════════════════════════
+📝 FILES INCLUDED IN PROJECT
+═══════════════════════════════════════════════════════════════════════
+
+HDFS_Client/
+├── main.py                      ← Run this to start GUI
+├── file_browser.py              ← GUI and terminal logic
+├── hdfs_client.py               ← HDFS API client
+├── helpers.py                   ← Utility functions
+├── requirements.txt             ← Python dependencies
+├── README.md                    ← Full documentation
+├── QUICK_START.md               ← 5-minute guide
+├── SYSTEM_REQUIREMENTS.md       ← This detailed guide
+└── CHANGELOG.md                 ← Version history
+
+docker/
+├── docker-compose.yml           ← Docker configuration
+└── hadoop.env                   ← Hadoop settings
+
+
+═══════════════════════════════════════════════════════════════════════
+🎓 WHAT YOU CAN DO
+═══════════════════════════════════════════════════════════════════════
+
+✓ Browse HDFS files with modern GUI
+✓ Upload/download files to/from HDFS
+✓ Create, delete, rename folders
+✓ Run any bash command in Docker terminal
+✓ Execute MapReduce jobs (WordCount, etc.)
+✓ Monitor cluster health
+✓ View HDFS file content
+✓ Use command history (UP/DOWN arrows)
+✓ Switch between Dark/Light themes
+
+
+═══════════════════════════════════════════════════════════════════════
+📚 DOCUMENTATION FILES
+═══════════════════════════════════════════════════════════════════════
+
+For quick start:
+  → Read QUICK_START.md (5 minutes to get running)
+
+For complete details:
+  → Read SYSTEM_REQUIREMENTS.md (all requirements explained)
+
+For usage:
+  → Read README.md (features, commands, examples)
+
+For version info:
+  → Read CHANGELOG.md (what's new in each version)
+
+
+═══════════════════════════════════════════════════════════════════════
+🔗 IMPORTANT LINKS
+═══════════════════════════════════════════════════════════════════════
+
+GitHub Repository:
+  https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker
+
+Docker Desktop:
+  https://www.docker.com/products/docker-desktop/
+
+Python Download:
+  https://www.python.org/downloads/
+
+Documentation:
+  - Quick Start: See QUICK_START.md
+  - Full Guide: See SYSTEM_REQUIREMENTS.md
+  - Features: See README.md
+
+
+═══════════════════════════════════════════════════════════════════════
+💬 SUMMARY FOR NON-TECHNICAL USERS
+═══════════════════════════════════════════════════════════════════════
+
+To run this on your laptop, you need:
+
+1. Download and install Docker Desktop
+2. Download and install Python (version 3.7 or newer)
+3. Download this project from GitHub
+4. Open terminal and type a few commands to set up
+5. Start the application
+
+That's it! Your laptop needs at least 8 GB RAM and 20 GB free disk space.
+
+The whole setup takes about 15 minutes.
+
+
+═══════════════════════════════════════════════════════════════════════
+📞 SUPPORT
+═══════════════════════════════════════════════════════════════════════
+
+If you get stuck:
+
+1. Check SYSTEM_REQUIREMENTS.md (troubleshooting section)
+2. Check GitHub Issues page
+3. Verify your laptop meets minimum requirements
+4. Try clean restart: docker-compose down -v && docker-compose up -d
+
+
+═══════════════════════════════════════════════════════════════════════
+✨ FINAL NOTE
+═══════════════════════════════════════════════════════════════════════
+
+This project is designed to work on ANY laptop that meets the basic
+requirements (8 GB RAM, Docker, Python). It has been tested on:
+  - Windows laptops
+  - MacBooks
+  - Linux machines
+
+If your laptop can run Docker and Python, it can run HDFS Client!
+
+Happy Hadoop-ing! 🚀
+
+═══════════════════════════════════════════════════════════════════════
