@@ -6,7 +6,7 @@ def main():
     HDFS_PORT = 9870
     HDFS_USER = "root"
     print("=" * 50)
-    print("HDFS File Browser")
+    print("HDFS Client")
     print("=" * 50)
     print("Host: " + str(HDFS_HOST))
     print("Port: " + str(HDFS_PORT))

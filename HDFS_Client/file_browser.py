@@ -20,9 +20,11 @@ class FileBrowser:
         self.sort_column = "Name"
         self.sort_reverse = False
         self.appearance_mode = "dark"
+        self.terminal_history = []
+        self.terminal_history_index = -1
         
         self.root = ctk.CTk()
-        self.root.title("HDFS File Browser")
+        self.root.title("HDFS Client")
         self.root.geometry("1400x850")
         self.root.minsize(1000, 600)
         
@@ -42,7 +44,7 @@ class FileBrowser:
         title_frame = ctk.CTkFrame(header_frame, fg_color="transparent")
         title_frame.pack(side="left", padx=20, pady=15)
         
-        title_label = ctk.CTkLabel(title_frame, text="HDFS File Browser", 
+        title_label = ctk.CTkLabel(title_frame, text="HDFS Client", 
                                    font=("Arial", 20, "bold"), text_color="#00d4ff")
         title_label.pack(anchor="w")
         
@@ -266,6 +268,10 @@ class FileBrowser:
             widget.destroy()
         self.file_widgets.clear()
         
+        fg_color = "#f0f0f0" if self.appearance_mode == "light" else "#2a2a3e"
+        text_color = "#000000" if self.appearance_mode == "light" else "#ffffff"
+        hover_color = "#e0e0e0" if self.appearance_mode == "light" else "#3a3a4e"
+        
         for file_info in files:
             name = file_info['pathSuffix']
             is_dir = file_info['type'] == 'DIRECTORY'
@@ -275,28 +281,33 @@ class FileBrowser:
             modified = format_timestamp(file_info['modificationTime'])
             
             file_frame = ctk.CTkFrame(self.scrollable_frame, corner_radius=8,
-                                     fg_color="#2a2a3e", height=45, cursor="hand2")
+                                     fg_color=fg_color, height=45, cursor="hand2")
             file_frame.pack(fill="x", pady=1, padx=2)
             file_frame.pack_propagate(False)
             
             name_lbl = ctk.CTkLabel(file_frame, text=name, font=("Arial", 11),
-                                   width=self.header_widths[0], anchor="w")
+                                   width=self.header_widths[0], anchor="w",
+                                   text_color=text_color)
             name_lbl.pack(side="left", padx=10)
             
             type_lbl = ctk.CTkLabel(file_frame, text=file_type, font=("Arial", 11),
-                                   width=self.header_widths[1], anchor="w")
+                                   width=self.header_widths[1], anchor="w",
+                                   text_color=text_color)
             type_lbl.pack(side="left", padx=5)
             
             size_lbl = ctk.CTkLabel(file_frame, text=size, font=("Arial", 11),
-                                   width=self.header_widths[2], anchor="w")
+                                   width=self.header_widths[2], anchor="w",
+                                   text_color=text_color)
             size_lbl.pack(side="left", padx=5)
             
             owner_lbl = ctk.CTkLabel(file_frame, text=owner, font=("Arial", 11),
-                                    width=self.header_widths[3], anchor="w")
+                                    width=self.header_widths[3], anchor="w",
+                                    text_color=text_color)
             owner_lbl.pack(side="left", padx=5)
             
             modified_lbl = ctk.CTkLabel(file_frame, text=modified, font=("Arial", 11),
-                                       width=self.header_widths[4], anchor="w")
+                                       width=self.header_widths[4], anchor="w",
+                                       text_color=text_color)
             modified_lbl.pack(side="left", padx=5)
             
             file_frame.bind("<Double-Button-1>",
@@ -315,9 +326,12 @@ class FileBrowser:
             self.file_widgets.append(file_frame)
     
     def _select_file(self, file_frame):
+        fg_color = "#f0f0f0" if self.appearance_mode == "light" else "#2a2a3e"
+        selected_color = "#b3d9ff" if self.appearance_mode == "light" else "#1a4870"
+        
         for widget in self.file_widgets:
-            widget.configure(fg_color="#2a2a3e")
-        file_frame.configure(fg_color="#1a4870")
+            widget.configure(fg_color=fg_color)
+        file_frame.configure(fg_color=selected_color)
         self.selected_file = file_frame
         self.status_selected_label.configure(text="Selected: 1")
     
@@ -392,6 +406,19 @@ class FileBrowser:
     def _toggle_theme(self):
         self.appearance_mode = "light" if self.appearance_mode == "dark" else "dark"
         ctk.set_appearance_mode(self.appearance_mode)
+        
+        if self.appearance_mode == "light":
+            for widget in self.file_widgets:
+                widget.configure(fg_color="#f0f0f0")
+                for child in widget.winfo_children():
+                    if isinstance(child, ctk.CTkLabel):
+                        child.configure(text_color="#000000")
+        else:
+            for widget in self.file_widgets:
+                widget.configure(fg_color="#2a2a3e")
+                for child in widget.winfo_children():
+                    if isinstance(child, ctk.CTkLabel):
+                        child.configure(text_color="#ffffff")
     
     def _show_settings(self):
         settings_win = ctk.CTkToplevel(self.root)
@@ -576,10 +603,10 @@ class FileBrowser:
         header.pack(fill='x')
         header.pack_propagate(False)
         
-        tk.Label(header, text="HDFS Terminal", font=('Arial', 14, 'bold'),
+        tk.Label(header, text="Hadoop Ecosystem Terminal - Docker namenode", font=('Arial', 14, 'bold'),
                 bg='#16213e', fg='#00d4ff').pack(side='left', padx=15, pady=10)
         
-        help_text = "Commands: ls, cd, pwd, mkdir, rm, cat, put, get, mv, du, stat, clear, help, exit"
+        help_text = "Full Hadoop Ecosystem: HDFS, YARN, MapReduce, Hive, Pig, Spark, HBase"
         tk.Label(header, text=help_text, font=('Arial', 9),
                 bg='#16213e', fg='#888').pack(side='left', padx=10, pady=10)
         
@@ -599,17 +626,23 @@ class FileBrowser:
         self.terminal_output.pack(fill='both', expand=True)
         scrollbar.config(command=self.terminal_output.yview)
         
-        welcome_text = "HDFS Terminal - Connected to " + self.client.host + ":" + str(self.client.port) + "\n"
-        welcome_text += "Current directory: " + self.current_path + "\n"
-        welcome_text += "Type 'help' for available commands\n\n"
+        welcome_text = "╔═══════════════════════════════════════════════════════════════╗\n"
+        welcome_text += "║   Hadoop Ecosystem Terminal - Docker namenode Container      ║\n"
+        welcome_text += "╚═══════════════════════════════════════════════════════════════╝\n\n"
+        welcome_text += "Connected to: namenode container\n"
+        welcome_text += "User: root\n"
+        welcome_text += "Available: HDFS, YARN, MapReduce, Hive, Pig, Spark, HBase\n\n"
+        welcome_text += "💡 Use UP/DOWN arrows to navigate command history\n"
+        welcome_text += "Type 'help' for command examples or any bash/hadoop command\n"
+        welcome_text += "Examples: hdfs dfs -ls / | yarn application -list | hive --version\n\n"
         self.terminal_output.insert('end', welcome_text)
         
         input_frame = tk.Frame(terminal_win, bg='#16213e', height=50)
         input_frame.pack(fill='x', padx=10, pady=(0, 10))
         input_frame.pack_propagate(False)
         
-        tk.Label(input_frame, text="hdfs>", font=('Consolas', 12, 'bold'),
-                bg='#16213e', fg='#00d4ff').pack(side='left', padx=(10, 5), pady=10)
+        tk.Label(input_frame, text="root@namenode:/#", font=('Consolas', 12, 'bold'),
+                bg='#16213e', fg='#4ade80').pack(side='left', padx=(10, 5), pady=10)
         
         self.terminal_input = tk.Entry(input_frame, font=('Consolas', 11),
                                        bg='#0d1117', fg='#00ff88',
@@ -625,19 +658,229 @@ class FileBrowser:
         exec_btn.pack(side='right', padx=10, pady=10)
         
         self.terminal_input.bind('<Return>', lambda e: self.execute_terminal_command())
+        self.terminal_input.bind('<Up>', lambda e: self._terminal_history_up())
+        self.terminal_input.bind('<Down>', lambda e: self._terminal_history_down())
         self.terminal_window = terminal_win
+        self.terminal_history = []
+        self.terminal_history_index = -1
         
         self.terminal_output.tag_config('command', foreground='#00d4ff')
         self.terminal_output.tag_config('error', foreground='#ff5252')
         self.terminal_output.tag_config('success', foreground='#00ff88')
     
     def execute_terminal_command(self):
-        import requests
+        import subprocess
         command = self.terminal_input.get().strip()
         if not command:
             return
         
-        self.terminal_output.insert('end', "hdfs> " + command + "\n", 'command')
+        if command and (not self.terminal_history or self.terminal_history[-1] != command):
+            self.terminal_history.append(command)
+        self.terminal_history_index = len(self.terminal_history)
+        
+        self.terminal_output.insert('end', "root@namenode:/# " + command + "\n", 'command')
+        self.terminal_input.delete(0, 'end')
+        
+        if command.lower() == 'clear':
+            self.terminal_output.delete(1.0, 'end')
+            welcome_text = "╔═══════════════════════════════════════════════════════════════╗\n"
+            welcome_text += "║   Hadoop Ecosystem Terminal - Docker namenode Container      ║\n"
+            welcome_text += "╚═══════════════════════════════════════════════════════════════╝\n\n"
+            self.terminal_output.insert('end', welcome_text)
+            self.terminal_output.see('end')
+            return
+        
+        if command.lower() == 'exit':
+            self.terminal_window.destroy()
+            return
+        
+        if command.lower() == 'help':
+            help_text = """
+╔═══════════════════════════════════════════════════════════════════════╗
+║                    HADOOP COMMANDS - AVAILABLE IN YOUR CONTAINER      ║
+╚═══════════════════════════════════════════════════════════════════════╝
+
+✅ INSTALLED: HDFS, YARN, MapReduce, Hadoop Core
+❌ NOT INSTALLED: Hive, Pig, Spark, HBase (can be added later)
+
+📁 HDFS COMMANDS (Hadoop Distributed File System):
+─────────────────────────────────────────────────────────────────────────
+  hdfs dfs -ls /                           List directory
+  hdfs dfs -ls -R /                        List recursively
+  hdfs dfs -ls -h /                        Human-readable sizes
+  hdfs dfs -mkdir /folder                  Create directory
+  hdfs dfs -mkdir -p /a/b/c                Create with parents
+  hdfs dfs -put localfile /path            Upload file to HDFS
+  hdfs dfs -get /hdfs/file local           Download from HDFS
+  hdfs dfs -cat /file.txt                  View file content
+  hdfs dfs -tail /file.txt                 View last 1KB
+  hdfs dfs -rm /file.txt                   Delete file
+  hdfs dfs -rm -r /folder                  Delete folder recursively
+  hdfs dfs -mv /src /dst                   Move/rename
+  hdfs dfs -cp /src /dst                   Copy within HDFS
+  hdfs dfs -du -h /                        Disk usage
+  hdfs dfs -df -h /                        Filesystem capacity
+  hdfs dfs -chmod 755 /file                Change permissions
+  hdfs dfs -chown user:group /file         Change owner
+  hdfs dfs -setrep 3 /file                 Set replication factor
+  hdfs dfs -stat "%n %b %r" /file          File stats (name, size, replication)
+  hdfs dfs -touchz /newfile                Create empty file
+  hdfs dfs -count /folder                  Count dirs/files/bytes
+
+HDFS ADMIN COMMANDS:
+─────────────────────────────────────────────────────────────────────────
+  hdfs dfsadmin -report                    Cluster health report
+  hdfs dfsadmin -safemode get              Check safe mode status
+  hdfs dfsadmin -safemode leave            Leave safe mode
+  hdfs fsck /                              Filesystem check
+  hdfs fsck / -files -blocks -locations    Detailed check
+  hdfs getconf -confKey dfs.replication    Get config value
+  hdfs getconf -namenodes                  List namenodes
+
+🧵 YARN COMMANDS (Resource Manager):
+─────────────────────────────────────────────────────────────────────────
+  yarn application -list                   List all applications
+  yarn application -list -appStates ALL    All application states
+  yarn application -status <app_id>        Application details
+  yarn application -kill <app_id>          Kill application
+  yarn node -list                          List cluster nodes
+  yarn node -status <node_id>              Node details
+  yarn logs -applicationId <app_id>        View application logs
+  yarn version                             YARN version
+
+🗺️  MAPREDUCE COMMANDS:
+─────────────────────────────────────────────────────────────────────────
+Run MapReduce Examples:
+  
+  JAR Location: /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar
+  
+  hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar wordcount /input /output
+  
+  hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar pi 10 1000
+  
+  hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar terasort /in /out
+
+List Available Examples:
+  hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar
+
+Job Management:
+  mapred job -list                         List MapReduce jobs
+  mapred job -status <job_id>              Job status
+  mapred job -kill <job_id>                Kill job
+
+🐘 HADOOP GENERAL:
+─────────────────────────────────────────────────────────────────────────
+  hadoop version                           Hadoop version info
+  hadoop fs -ls /                          HDFS commands (alias for hdfs dfs)
+  hadoop classpath                         Java classpath
+  jps                                      List Java processes
+
+🐧 LINUX SYSTEM COMMANDS:
+─────────────────────────────────────────────────────────────────────────
+File Operations:
+  ls, cd, pwd, mkdir, rm, cp, mv, touch, cat, head, tail, more, less
+  
+Text Processing:
+  grep, sed, awk, cut, sort, uniq, wc, diff, tr
+  
+System Info:
+  ps aux                                   All processes
+  top -n 1                                 CPU/memory usage
+  df -h                                    Disk space
+  du -h /path                              Directory size
+  free -m                                  Memory usage
+  date                                     Current date/time
+  whoami                                   Current user
+  hostname                                 Container hostname
+  
+Search:
+  find / -name "*.txt"                     Find files
+  find / -type f -size +100M               Large files
+  
+Pipes & Redirects:
+  hdfs dfs -cat /file | grep "error"       Search in HDFS file
+  hdfs dfs -cat /file | sort | uniq -c     Count unique lines
+  hdfs dfs -cat /file | head -20           First 20 lines
+  hdfs dfs -ls / > /tmp/list.txt           Save output to file
+
+🔧 TERMINAL COMMANDS:
+─────────────────────────────────────────────────────────────────────────
+  clear                                    Clear terminal screen
+  exit                                     Close terminal
+  help                                     Show this help
+  ⬆️  UP arrow                              Previous command
+  ⬇️  DOWN arrow                            Next command
+
+💡 QUICK EXAMPLES:
+─────────────────────────────────────────────────────────────────────────
+1. Check cluster status:
+   jps
+   hdfs dfsadmin -report
+
+2. Upload file and run word count:
+   echo "hello world hello" > /tmp/test.txt
+   hdfs dfs -put /tmp/test.txt /input/
+   hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar wordcount /input /output
+   hdfs dfs -cat /output/part-r-00000
+
+3. View results sorted by frequency:
+   hdfs dfs -cat /output/part-r-00000 | sort -k2 -nr | head -20
+
+4. Check disk usage:
+   hdfs dfs -du -h /
+
+5. Test HDFS operations:
+   hdfs dfs -mkdir /test_$(date +%s)
+   hdfs dfs -ls /
+
+📌 NOTES:
+─────────────────────────────────────────────────────────────────────────
+• Your container has: Hadoop 3.2.1 with HDFS, YARN, MapReduce
+• Commands like 'start-dfs.sh' don't work (services already running via Docker)
+• Use 'jps' to see running Java processes (NameNode, DataNode)
+• To add Hive/Spark/HBase, you need different Docker images
+
+"""
+            self.terminal_output.insert('end', help_text)
+            self.terminal_output.see('end')
+            self.terminal_output.see('end')
+            return
+        
+        try:
+            result = subprocess.run(
+                ['docker', 'exec', 'namenode', 'bash', '-c', command],
+                capture_output=True,
+                text=True,
+                timeout=30
+            )
+            
+            if result.stdout:
+                self.terminal_output.insert('end', result.stdout)
+            
+            if result.stderr:
+                self.terminal_output.insert('end', result.stderr, 'error')
+            
+            if result.returncode != 0 and not result.stderr and not result.stdout:
+                self.terminal_output.insert('end', f"Command exited with code {result.returncode}\n", 'error')
+            
+            self.terminal_output.insert('end', "\n")
+            
+        except subprocess.TimeoutExpired:
+            self.terminal_output.insert('end', "Error: Command timed out (30s limit)\n\n", 'error')
+        except FileNotFoundError:
+            self.terminal_output.insert('end', "Error: Docker not found. Make sure Docker is installed and running.\n\n", 'error')
+        except Exception as e:
+            self.terminal_output.insert('end', f"Error: {str(e)}\n\n", 'error')
+        
+        self.terminal_output.see('end')
+        
+    def _old_execute_terminal_command(self):
+        import subprocess
+        command = self.terminal_input.get().strip()
+        if not command:
+            return
+        
+        self.terminal_output.insert('end', "root@namenode:/# " + command + "\n", 'command')
         self.terminal_input.delete(0, 'end')
         
         try:
@@ -646,21 +889,28 @@ class FileBrowser:
             
             if cmd == 'help':
                 help_text = """
-Available Commands:
-  ls [path]              - List directory contents
-  cd <path>              - Change directory
-  pwd                    - Print working directory
-  mkdir <path>           - Create directory
-  rm [-r] <path>         - Delete file or directory
-  cat <path>             - Display file content
-  put <local> <hdfs>     - Upload file
-  get <hdfs> [local]     - Download file
-  mv <src> <dst>         - Rename or move
-  du <path>              - Show disk usage
-  stat <path>            - Show file statistics
-  clear                  - Clear terminal
-  refresh                - Refresh GUI
-  exit                   - Close terminal
+Real Docker Terminal - Execute any bash command in namenode container
+
+Examples:
+  hdfs dfs -ls /                              - List HDFS root
+  hdfs dfs -mkdir /newfolder                  - Create HDFS directory
+  hdfs dfs -put /tmp/file.txt /               - Upload file to HDFS
+  hdfs dfs -get /file.txt /tmp/               - Download from HDFS
+  hdfs dfs -cat /file.txt                     - View file content
+  hdfs dfs -rm -r /folder                     - Delete folder
+  
+  ls /tmp                                     - List container directory
+  pwd                                         - Print working directory
+  whoami                                      - Current user
+  df -h                                       - Disk space
+  ps aux                                      - Running processes
+  
+  hadoop jar /path/to/jar wordcount /in /out  - Run MapReduce
+  
+  clear                                       - Clear terminal
+  exit                                        - Close terminal
+
+Note: All commands run directly in the Docker namenode container.
 """
                 self.terminal_output.insert('end', help_text + "\n")
             
@@ -896,6 +1146,29 @@ Available Commands:
         
         self.terminal_output.see('end')
         self.terminal_output.tag_config('warning', foreground='#ffa726')
+    
+    def _terminal_history_up(self):
+        if not self.terminal_history:
+            return
+        
+        if self.terminal_history_index > 0:
+            self.terminal_history_index -= 1
+            self.terminal_input.delete(0, 'end')
+            self.terminal_input.insert(0, self.terminal_history[self.terminal_history_index])
+        return 'break'
+    
+    def _terminal_history_down(self):
+        if not self.terminal_history:
+            return
+        
+        if self.terminal_history_index < len(self.terminal_history) - 1:
+            self.terminal_history_index += 1
+            self.terminal_input.delete(0, 'end')
+            self.terminal_input.insert(0, self.terminal_history[self.terminal_history_index])
+        elif self.terminal_history_index == len(self.terminal_history) - 1:
+            self.terminal_history_index = len(self.terminal_history)
+            self.terminal_input.delete(0, 'end')
+        return 'break'
     
     def run(self):
         self.root.mainloop()
