@@ -35,9 +35,16 @@ Modern GUI application for managing Hadoop Distributed File System (HDFS) with i
 
 ## Requirements
 
-- Python 3.7+
-- Docker Desktop
-- Hadoop Docker containers (namenode, datanode)
+### Quick Requirements
+- **Python 3.7+** - Application runtime
+- **Docker Desktop** - Container platform
+- **8 GB RAM** minimum - Hardware requirement
+- **20 GB Disk Space** - Storage for containers and data
+
+📖 **For detailed requirements, see:**
+- 🚀 [QUICK_START.md](QUICK_START.md) - Get running in 5 minutes
+- 📋 [SYSTEM_REQUIREMENTS.md](SYSTEM_REQUIREMENTS.md) - Complete setup guide for any laptop
+- 📝 [SETUP_SUMMARY.txt](SETUP_SUMMARY.txt) - Quick reference summary
 
 ## Installation
 
