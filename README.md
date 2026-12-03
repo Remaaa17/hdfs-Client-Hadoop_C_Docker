@@ -15,10 +15,50 @@ Modern GUI application for managing Hadoop Distributed File System with integrat
 
 ## Requirements
 
+### Software
 - Python 3.7 or higher
 - Docker Desktop
 - 8 GB RAM minimum
 - 20 GB disk space
+
+### Python Libraries (Auto-Installed)
+
+When you run `pip install -r requirements.txt`, these libraries are automatically downloaded:
+
+1. **customtkinter (5.2.2)** - Modern GUI framework (~2 MB)
+2. **requests (2.31.0)** - HTTP client for HDFS API (~500 KB)
+3. **pillow (10.0.0)** - Image processing (~3 MB)
+
+Total download size: ~6 MB
+Installation: Automatic via pip
+No manual downloads needed
+
+## Who This Tool Is For
+
+**Suitable For:**
+- Data Engineers managing HDFS files
+- Big Data Students learning Hadoop
+- Data Scientists accessing datasets
+- Developers testing Hadoop applications
+- Researchers processing large datasets
+- Anyone learning distributed file systems
+
+**Skill Levels:**
+- Beginners: Use GUI, no command line needed
+- Intermediate: Use terminal for HDFS commands
+- Advanced: Run MapReduce jobs, customize settings
+
+**Use Cases:**
+- Educational: University courses, training, self-study
+- Development: Local Hadoop development and testing
+- Research: Data analysis and processing
+- Prototyping: Test ideas before production deployment
+
+**Not For:**
+- Production enterprise clusters (use Ambari/Cloudera Manager)
+- Users without 8 GB RAM or Docker support
+
+For more details, see INSTALLATION_NOTES.md
 
 ## Installation
 
