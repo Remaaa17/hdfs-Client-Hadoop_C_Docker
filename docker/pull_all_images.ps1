@@ -44,4 +44,4 @@ Write-Host "Pull Complete" -ForegroundColor Cyan
 Write-Host "================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Checking downloaded images..." -ForegroundColor Yellow
-docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"
+docker images
