@@ -57,6 +57,48 @@ services:
     networks: [bigdata-net]
 
   # -------------------------------------------------------------------------
+  # YARN
+  # -------------------------------------------------------------------------
+  resourcemanager:
+    image: bde2020/hadoop-resourcemanager:2.0.0-hadoop3.2.1-java8
+    container_name: resourcemanager
+    hostname: resourcemanager
+    restart: unless-stopped
+    depends_on: [namenode, datanode]
+    env_file: ./hadoop/hadoop.env
+    environment:
+      - SERVICE_PRECONDITION=namenode:9000 namenode:9870 datanode:9864
+    ports:
+      - "8088:8088"
+    networks: [bigdata-net]
+
+  nodemanager:
+    image: bde2020/hadoop-nodemanager:2.0.0-hadoop3.2.1-java8
+    container_name: nodemanager
+    hostname: nodemanager
+    restart: unless-stopped
+    depends_on: [namenode, datanode, resourcemanager]
+    env_file: ./hadoop/hadoop.env
+    environment:
+      - SERVICE_PRECONDITION=namenode:9000 namenode:9870 datanode:9864 resourcemanager:8088
+    ports:
+      - "8042:8042"
+    networks: [bigdata-net]
+
+  historyserver:
+    image: bde2020/hadoop-historyserver:2.0.0-hadoop3.2.1-java8
+    container_name: historyserver
+    hostname: historyserver
+    restart: unless-stopped
+    depends_on: [namenode, datanode, resourcemanager]
+    env_file: ./hadoop/hadoop.env
+    environment:
+      - SERVICE_PRECONDITION=namenode:9000 namenode:9870 datanode:9864 resourcemanager:8088
+    ports:
+      - "8188:8188"
+    networks: [bigdata-net]
+
+  # -------------------------------------------------------------------------
   # Spark (standalone cluster: 1 master + 1 worker)
   # -------------------------------------------------------------------------
   spark-master:
@@ -219,4 +261,33 @@ services:
       - ./airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs
       - ./airflow/plugins:/opt/airflow/plugins
+    networks: [bigdata-net]
+
+  # -------------------------------------------------------------------------
+  # HBase
+  # -------------------------------------------------------------------------
+  hbase-master:
+    image: bde2020/hbase-master:1.0.0-hbase1.2.6
+    container_name: hbase-master
+    hostname: hbase-master
+    restart: unless-stopped
+    depends_on: [namenode, datanode]
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870 datanode:9864
+    ports:
+      - "16010:16010"
+    env_file: ./hadoop/hadoop.env
+    networks: [bigdata-net]
+
+  hbase-regionserver:
+    image: bde2020/hbase-regionserver:1.0.0-hbase1.2.6
+    container_name: hbase-regionserver
+    hostname: hbase-regionserver
+    restart: unless-stopped
+    depends_on: [hbase-master]
+    environment:
+      - SERVICE_PRECONDITION=hbase-master:16010
+    ports:
+      - "16030:16030"
+    env_file: ./hadoop/hadoop.env
     networks: [bigdata-net]
