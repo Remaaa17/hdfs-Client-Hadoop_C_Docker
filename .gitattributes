@@ -1,0 +1,3 @@
+# keep Windows line endings, or run.bat may not start
+*.bat text eol=crlf
+*.png binary

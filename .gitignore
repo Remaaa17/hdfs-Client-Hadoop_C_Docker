@@ -45,3 +45,6 @@ logs/
 
 # Docker
 docker-compose.override.yml
+
+# Needed to start the containers; it holds no passwords
+!docker/hadoop/
