@@ -1,19 +1,12 @@
 """Flink, YARN, Spark and Airflow: what is running, and starting or stopping it."""
 import json
 import re
-from pathlib import Path
 
 import requests
 
 from . import docker, tools
 from .docker import ToolError
 from .jobs import Job
-
-PROJECT = Path(__file__).resolve().parents[2]
-CRYPTO = PROJECT / "BigDataP"
-# only steps that never delete anything, as the script itself promises
-STEPS = {"check": "Start and check the containers", "flink": "Start the two Flink jobs",
-         "direct": "Start the one Flink job that writes straight to InfluxDB", "verify": "Check every part"}
 
 
 def fetch(base, path, label, **kw):
@@ -36,7 +29,7 @@ def flink():
              "duration": j["duration"], "tasks": j["tasks"]} for j in fetch(base, "/jobs/overview", "Flink")["jobs"]]
     jobs.sort(key=lambda j: (j["state"] != "RUNNING", -j["started"]))
     return {"slots": o["slots-total"], "free": o["slots-available"], "managers": o["taskmanagers"],
-            "version": o["flink-version"], "jobs": jobs, "crypto": (CRYPTO / "finish_project.ps1").exists()}
+            "version": o["flink-version"], "jobs": jobs}
 
 
 def flink_job(jid):
@@ -101,8 +94,8 @@ def spark():
         if not port:
             continue
         try:
-            for a in requests.get(f"http://localhost:{port}/api/v1/applications", timeout=3).json():
-                stages = requests.get(f"http://localhost:{port}/api/v1/applications/{a['id']}/stages", timeout=5).json()
+            for a in requests.get(f"http://127.0.0.1:{port}/api/v1/applications", timeout=3).json():
+                stages = requests.get(f"http://127.0.0.1:{port}/api/v1/applications/{a['id']}/stages", timeout=5).json()
                 live.append({"id": a["id"], "name": a["name"], "web": f"http://localhost:{port}",
                              "done": sum(s["status"] == "COMPLETE" for s in stages), "stages": len(stages),
                              "tasks": sum(s["numCompleteTasks"] for s in stages if s["status"] == "ACTIVE"),
@@ -171,15 +164,3 @@ def airflow_do(d, what):
     if what not in ("trigger", "pause", "unpause"):
         raise ToolError("Unknown action.")
     docker.execute(tools.need("airflow", "Airflow"), ["airflow", "dags", what, dag(d)], 120)
-
-
-# ---------- the crypto project's own script ----------
-
-def crypto_step(step):
-    if step not in STEPS:
-        raise ToolError("Unknown step.")
-    script = CRYPTO / "finish_project.ps1"
-    if not script.exists():
-        raise ToolError("finish_project.ps1 was not found in the BigDataP folder.", 404)
-    return Job(STEPS[step], "Crypto project", host_argv=["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                                                         "-File", str(script), "-Step", step], cwd=str(CRYPTO))

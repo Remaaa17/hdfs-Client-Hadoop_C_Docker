@@ -101,12 +101,12 @@ def summary(path):
 def health():
     base = tools.url("namenode", 9870, "HDFS")
     try:
-        r = requests.get(f"{base}/jmx", params={"qry": "Hadoop:service=NameNode,name=NameNodeInfo"}, timeout=10)
-        b = r.json()["beans"][0]
+        b, count = (requests.get(f"{base}/jmx", params={"qry": f"Hadoop:service=NameNode,name={n}"}, timeout=10)
+                    .json()["beans"][0] for n in ("NameNodeInfo", "FSNamesystem"))
     except (requests.RequestException, ValueError, LookupError):
         raise ToolError("HDFS does not answer yet. After a start it needs about a minute.", 503)
     return {"total": b.get("Total", 0), "used": b.get("Used", 0), "free": b.get("Free", 0),
-            "files": b.get("TotalFiles", 0), "blocks": b.get("TotalBlocks", 0),
+            "files": count.get("FilesTotal", 0), "blocks": b.get("TotalBlocks", 0),
             "missing": b.get("NumberOfMissingBlocks", 0), "safemode": bool(b.get("Safemode")),
             "live": len(json.loads(b.get("LiveNodes") or "{}"))}
 

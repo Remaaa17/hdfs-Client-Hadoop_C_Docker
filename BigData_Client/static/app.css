@@ -118,18 +118,27 @@ pre.log .err{color:#f3cf8a}
 .drop{outline:2px dashed var(--act);outline-offset:-6px}
 .uploads .up{display:grid;grid-template-columns:minmax(0,1fr) 180px 84px auto;gap:12px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line)}
 
-/* pipeline */
-.map{overflow-x:auto}
-.map svg{display:block;min-width:900px;width:100%;height:auto}
-.map text{font-family:var(--sans);fill:var(--ink)}
-.map .wire{fill:none;stroke:var(--dim);stroke-width:2.5;opacity:.45}
-.map .wire.live{stroke:var(--act);opacity:1;stroke-dasharray:7 7;animation:flow 1s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-14}}
-@media (prefers-reduced-motion:reduce){.map .wire.live{animation:none;stroke-dasharray:none}}
-.map a{cursor:pointer}.map a:focus-visible rect{stroke:var(--act);stroke-width:3}
-.map rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
-.map .ok rect{stroke:var(--good);stroke-width:2}.map .no rect{stroke:var(--bad);stroke-width:2;fill:var(--bad-bg)}
-.map .big{font-size:15px;font-weight:600}.map .small{font-size:12.5px;fill:var(--dim)}
+/* the command that does the same */
+code.same{display:block;background:#0c2026;color:#d8e6e9;padding:8px 12px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.field{display:flex;flex-direction:column;gap:4px}
+.same-strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 14px}
+.same-strip code{overflow-wrap:anywhere;font-size:13px}
+.same-strip>.dim:last-child{grid-column:1/-1}
+
+/* learn */
+.lessons{display:flex;flex-wrap:wrap;gap:6px;counter-reset:n}
+.lessons button{counter-increment:n}.lessons button::before{content:counter(n) ". ";color:var(--dim)}
+.lessons button[aria-current]{background:var(--pick);font-weight:600;border-color:var(--act)}
+.lessons.plain button::before{content:none}
+.lessons .full::after{content:" ✓";color:var(--good)}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.step{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.step:last-child{border:0}
+.step.done h3::after{content:" ✓";color:var(--good)}
+.step .gui{border-left:3px solid var(--act);padding-left:10px}
+.practice{position:sticky;top:0}
+.practice .screens{height:min(62vh,560px);flex:none}
+@media (max-width:1080px){.lesson{grid-template-columns:1fr}.practice{position:static}.practice .screens{height:340px}}
 
 /* terminal */
 #terminals{position:absolute;inset:0;display:flex;flex-direction:column;padding:16px 20px;gap:10px}

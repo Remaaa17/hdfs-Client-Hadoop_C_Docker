@@ -25,12 +25,12 @@ function container(c, stats, again) {
 export async function overview(box, ctx) {
   let stats = {};
   const list = h("div.panel"), other = h("div"), facts = h("div.facts"), warn = h("div");
-  fill(box, head("Overview", "What is running on this computer."), facts, warn, list, other);
+  fill(box, head("Containers", "Every tool runs in its own Docker container. Start and stop them here."), facts, warn, list, other);
   const state = { running: "Running", partial: "Partly running", stopped: "Stopped", missing: "No container" };
   async function draw() {
     const o = await refresh();
     if (!ctx.alive()) return;
-    fill(list, o.tools.map(t => h("div.tool", { class: t.state },
+    fill(list, o.tools.filter(t => t.state !== "missing" || t.id === "hdfs").map(t => h("div.tool", { class: t.state },
       h("div", t.state === "missing" ? h("b", t.name) : h("a", { href: "#/" + t.page }, h("b", t.name)), h("div.dim", state[t.state])),
       h("div.names", t.containers.map(c => h("button.link", { onclick: () => container(c, stats, draw) }, h("span.dot", { class: c.running ? "up" : "" }), c.name, stats[c.name] && h("span.dim", bytes(stats[c.name].memory))))),
       h("div.row", t.web && h("a.button", { href: t.web, target: "_blank", rel: "noopener" }, "Web page"),

@@ -14,7 +14,7 @@ export async function terminals(box, wanted) {
     const old = picker.value;
     fill(picker, up.map(n => h("option", { value: n, selected: n === old }, n)));
     if (wanted) { history.replaceState(null, "", "#/terminal"); up.includes(wanted) ? open(wanted) : toast(`${wanted} is not running.`, true); }
-    else if (!tabs.length) fill(screens, h("p", { style: "color:#a9c2c8;padding:14px" }, up.length ? "Choose a container and press Open. Each one gets its own tab, with no time limit." : "No container is running. Start one on the Overview page."));
+    else if (!tabs.length) fill(screens, h("p", { style: "color:#a9c2c8;padding:14px" }, up.length ? "Choose a container and press Open. Each one gets its own tab, with no time limit." : "No container is running. Start one on the Containers page."));
     else show(here);
   } catch (e) { toast(e.message, true); }
 }
@@ -22,19 +22,45 @@ function draw() {
   fill(bar, tabs.map(t => h("div.tab", { class: t === here ? "here" : "" }, h("button", { onclick: () => show(t), "aria-pressed": t === here }, t.name + (t.ended ? " (ended)" : "")), h("button", { ariaLabel: "Close " + t.name, onclick: () => shut(t) }, "×"))));
 }
 function show(t) { here = t; tabs.forEach(x => { x.el.hidden = x !== t; }); draw(); if (t) { t.fit(); t.x.focus(); } }
-function shut(t) { t.ws.close(); t.x.dispose(); t.el.remove(); tabs.splice(tabs.indexOf(t), 1); show(tabs.at(-1) || null); }
+function shut(t) { t.close(); tabs.splice(tabs.indexOf(t), 1); show(tabs.at(-1) || null); }
 
 function open(name) {
   if (!name) return;
   if (!tabs.length) fill(screens);
+  tabs.forEach(t => { t.el.hidden = true; });
+  const t = connect(name, screens, draw);
+  tabs.push(t); show(t);
+  return t;
+}
+// Opens the terminal page and types a command there. Enter is left to the student.
+export async function typeIn(name, text) {
+  if (!name) return toast("This tool has no container on this computer yet.", true);
+  location.hash = "#/terminal";
+  if (!root) await terminals(document.getElementById("terminals"));
+  const t = tabs.find(t => t.name === name && !t.ended) || open(name);
+  show(t); t.type(text);
+}
+
+// A terminal in a container, drawn inside host
+export function connect(name, host, changed = () => { }) {
   const el = h("div.screen"), x = new Terminal({ fontFamily: '"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace', fontSize: 14, cursorBlink: true, scrollback: 10000, theme: { background: "#0c2026", foreground: "#dbe8ea", cursor: "#f3c623", selectionBackground: "#2f5b66" } });
   const fit = new FitAddon.FitAddon();
-  x.loadAddon(fit); screens.append(el); tabs.forEach(t => { t.el.hidden = true; }); x.open(el); fit.fit();
+  x.loadAddon(fit); host.append(el); x.open(el); fit.fit();
   const ws = new WebSocket(`ws://${location.host}/api/terminal/${encodeURIComponent(name)}?rows=${x.rows}&cols=${x.cols}`);
   ws.binaryType = "arraybuffer";
-  let mode = null, line = "", timer, size = "";
+  let mode = null, line = "", timer, size = "", ready = false, early = "";
   const send = m => ws.readyState === 1 && ws.send(JSON.stringify(m));
-  const t = { name, el, x, ws, fit() { if (el.hidden || !el.offsetParent) return; fit.fit(); const s = x.rows + "x" + x.cols; if (s === size) return; size = s; clearTimeout(timer); timer = setTimeout(() => send({ resize: [x.rows, x.cols] }), 400); } };
+  const input = d => {
+    if (mode !== "basic") return send({ in: d });
+    for (const c of d) {
+      if (c === "\r") { x.write("\r\n"); send({ in: line + "\n" }); line = ""; }
+      else if (c === "\x7f") { if (line) { line = line.slice(0, -1); x.write("\b \b"); } }
+      else if (c === "\x03") { line = ""; x.write("^C\r\n"); send({ interrupt: true }); }
+      else if (c >= " ") { line += c; x.write(c); }
+    }
+  };
+  // text typed for the student waits until the shell has shown its prompt
+  const t = { name, el, x, ws, type(d) { if (ready) input(d); else early += d; x.focus(); }, close() { ws.close(); x.dispose(); el.remove(); }, fit() { if (el.hidden || !el.offsetParent) return; fit.fit(); const s = x.rows + "x" + x.cols; if (s === size) return; size = s; clearTimeout(timer); timer = setTimeout(() => send({ resize: [x.rows, x.cols] }), 400); } };
   let first = new Uint8Array();
   ws.onmessage = e => {
     let d = new Uint8Array(e.data);
@@ -45,18 +71,11 @@ function open(name) {
       if (mode === "basic") { x.options.convertEol = true; x.write("\x1b[33mThis container has only a simple terminal: Tab and full-screen programs do not work.\x1b[0m\r\n"); }
     }
     x.write(d);
+    if (!ready && d.length) { ready = true; setTimeout(() => { if (early) input(early); early = ""; }, 300); }
   };
-  ws.onclose = () => { t.ended = true; x.write("\r\n\x1b[33mThis terminal has ended.\x1b[0m\r\n"); draw(); };
-  x.onData(d => {
-    if (mode !== "basic") return send({ in: d });
-    for (const c of d) {
-      if (c === "\r") { x.write("\r\n"); send({ in: line + "\n" }); line = ""; }
-      else if (c === "\x7f") { if (line) { line = line.slice(0, -1); x.write("\b \b"); } }
-      else if (c === "\x03") { line = ""; x.write("^C\r\n"); send({ interrupt: true }); }
-      else if (c >= " ") { line += c; x.write(c); }
-    }
-  });
+  ws.onclose = () => { t.ended = true; x.write("\r\n\x1b[33mThis terminal has ended.\x1b[0m\r\n"); changed(); };
+  x.onData(input);
   // Ctrl+C copies when text is selected, otherwise it stops the program. Ctrl+V pastes.
   x.attachCustomKeyEventHandler(e => { if (e.type !== "keydown" || !e.ctrlKey) return true; if (e.code === "KeyC" && x.hasSelection()) { navigator.clipboard.writeText(x.getSelection()); x.clearSelection(); return false; } return e.code !== "KeyV"; });
-  tabs.push(t); show(t);
+  return t;
 }

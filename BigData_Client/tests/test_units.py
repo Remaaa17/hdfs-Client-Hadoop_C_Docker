@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app as web  # noqa: E402
-from bdc import dashboards, docker, hdfs, kafka, sql, tools  # noqa: E402
+from bdc import dashboards, docker, hdfs, kafka, learn, sql, tools  # noqa: E402
 from bdc.docker import ToolError  # noqa: E402
 
 
@@ -86,6 +86,28 @@ def test_a_running_lab_broker_wins_over_a_stopped_one(monkeypatch):
     assert tools.need("kafka") == "kafka-lab-broker"
 
 
+def test_containers_with_a_compose_project_name_are_found(monkeypatch):
+    here = {n: box(n) for n in ("school-namenode-1", "my_datanode_1", "secondarynamenode")}
+    monkeypatch.setattr(docker, "containers", lambda: here)
+    assert tools.need("namenode") == "school-namenode-1" and tools.need("datanode") == "my_datanode_1"
+
+
+def test_lessons_are_complete_and_stay_in_the_practice_folder():
+    ids = [s["id"] for lesson in learn.BOOK["lessons"] for s in lesson["steps"]]
+    assert len(ids) == len(set(ids))
+    for s in learn.STEPS.values():
+        assert s["text"] and s["cmd"] and (s.get("gui") or s.get("try"))
+        for (kind, want) in s.get("check", {}).items():
+            path = want if isinstance(want, str) else want[0]
+            assert path.startswith("/practice"), s["id"]
+        if any(w in s["cmd"] for w in ("-rm", "-mv", "-chmod", "-chown", "-put", "-mkdir", "-setrep")):
+            assert "/practice" in s["cmd"], s["id"]
+    known = {t[0] for t in tools.TOOLS} | {None}
+    assert all(g["tool"] in known and g["rows"] for g in learn.BOOK["guides"])
+    # without the ; beeline waits for more input and looks stuck
+    assert all(r["cmd"].rstrip("'\"").endswith(";") for g in learn.BOOK["guides"] for r in g["rows"] if " -e " in r["cmd"] and "beeline" in r["cmd"])
+
+
 # ---------- who may use the server ----------
 
 @pytest.fixture
@@ -109,6 +131,12 @@ def test_other_sites_are_refused(client):
     assert client.post("/api/hdfs/erase", json={"all": True}, base_url=BASE).status_code == 403
     assert client.post("/api/hdfs/erase", json={"all": True}, base_url=BASE,
                        headers={"X-BDC": "1", "Origin": "http://localhost:3000"}).status_code == 403
+
+
+def test_two_clients_on_one_computer_do_not_log_each_other_out(client):
+    client.get("/", base_url=BASE)
+    client.set_cookie("bdc_session_8517", "of another client", domain="localhost")
+    assert client.get("/api/jobs", base_url=BASE).status_code == 200
 
 
 def test_erase_needs_a_target(client):

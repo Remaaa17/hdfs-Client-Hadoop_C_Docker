@@ -64,14 +64,16 @@ export function dialog(title, content, { wide, onclose } = {}) {
   return d;
 }
 // fields: [{name,label,value,type,options,hint,placeholder}]. submit(values) may throw: the dialog stays open with the message
-export function ask(title, { text, fields = [], go = "Save", danger, submit }) {
+// command(values) shows the matching terminal command while the student types
+export function ask(title, { text, fields = [], go = "Save", danger, submit, command }) {
   return dialog(title, close => {
     const err = h("div.note.bad", { hidden: true, role: "alert" });
     const send = h("button.main", { type: "submit", class: danger ? "danger" : "" }, go);
-    const inputs = {};
-    return h("form", { onsubmit: async e => {
+    const inputs = {}, values = () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.type === "checkbox" ? i.checked : i.value]));
+    const same = command && h("code.same"), show = () => { if (same) same.textContent = command(values()); };
+    const form = h("form", { oninput: show, onsubmit: async e => {
       e.preventDefault(); send.disabled = true; err.hidden = true;
-      try { await submit(Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.type === "checkbox" ? i.checked : i.value]))); close(); }
+      try { await submit(values()); close(); }
       catch (x) { err.textContent = x.message; err.hidden = false; send.disabled = false; }
     } }, h("h2", title), text && (text instanceof Node ? text : h("p", text)),
       fields.map(f => {
@@ -80,13 +82,15 @@ export function ask(title, { text, fields = [], go = "Save", danger, submit }) {
         if (f.type === "checkbox") { i.checked = !!f.value; return h("label.check", i, f.label); }
         if (f.value != null) i.value = f.value;
         return h("label.field", f.label, i, f.hint && h("span.dim", f.hint));
-      }), err, h("div.row.end", button("Cancel", close), send));
+      }), same && h("div.field", h("span.dim", "The same in the terminal"), same), err, h("div.row.end", button("Cancel", close), send));
+    show();
+    return form;
   });
 }
 // For things that cannot be undone, the name has to be typed
 export const confirmName = (title, text, name, go, submit) => ask(title, { text, go, danger: true, fields: [{ name: "n", label: `Type ${name} to confirm` }],
   submit: v => { if (v.n !== name) throw new Error(`That does not match ${name}.`); return submit(); } });
-export const confirm = (title, text, go, submit, danger = true) => ask(title, { text, go, danger, submit });
+export const confirm = (title, text, go, submit, danger = true, command) => ask(title, { text, go, danger, submit, command });
 
 // columns: [{label, value(row), show(row), num, wrap}]. value sorts, show draws
 export function table(columns, rows, { pick, picked, empty = "Nothing here yet.", page = 300, sort } = {}) {
@@ -149,6 +153,7 @@ export function follow(job, { log = true, done, live, quiet } = {}) {
   })();
   return { box, leave: () => { gone = true; } };
 }
+export const copy = text => navigator.clipboard.writeText(text).then(() => toast("Copied"), () => toast("The browser did not allow copying. Select the text instead.", true));
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const waiting = text => h("div.wait", { role: "status" }, text);
 export const head = (title, about, ...tools) => h("div.head", h("div", h("h1", title), about && h("p", about)), h("div.row", tools));

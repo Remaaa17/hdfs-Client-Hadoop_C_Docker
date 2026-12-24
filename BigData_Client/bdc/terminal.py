@@ -7,10 +7,14 @@ import uuid
 from . import docker
 from .docker import ToolError
 
+# each hdfs command starts a new Java; these options make short commands start faster
+FAST = "-XX:TieredStopAtLevel=1 -XX:+UseSerialGC"
 START = r'''
 echo $$ > /tmp/.bdc-$0.pid
 s=sh; command -v bash >/dev/null 2>&1 && s=bash
-export TERM=xterm-256color BDC_SHELL="$s"
+export TERM=xterm-256color BDC_SHELL="$s" HADOOP_CLIENT_OPTS="${HADOOP_CLIENT_OPTS:-$3}"
+# without this, Hadoop mixes its own INFO lines with the answer
+export HADOOP_ROOT_LOGGER="${HADOOP_ROOT_LOGGER:-WARN,console}"
 in="stty sane rows $1 cols $2; tty > /tmp/.bdc-$0.tty; echo \$\$ > /tmp/.bdc-$0.shell; exec $s"
 if command -v script >/dev/null 2>&1; then printf '\001full\n'; exec script -q -c "$in" /dev/null
 elif command -v python3 >/dev/null 2>&1; then printf '\001full\n'; exec python3 -c 'import pty,sys; pty.spawn(["sh","-c",sys.argv[1]])' "$in"
@@ -35,7 +39,7 @@ def serve(ws, container, rows, cols):
     if not c or not c["running"]:
         raise ToolError(f"{container} is not running.")
     tid = uuid.uuid4().hex[:12]
-    p = docker.popen(docker.exec_args(container, ["sh", "-c", START, tid, size(rows, 30, 500), size(cols, 100, 1000)],
+    p = docker.popen(docker.exec_args(container, ["sh", "-c", START, tid, size(rows, 30, 500), size(cols, 100, 1000), FAST],
                                       stdin=True),
                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 

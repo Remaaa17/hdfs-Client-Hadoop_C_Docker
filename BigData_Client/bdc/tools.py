@@ -1,15 +1,19 @@
-"""Which containers belong to which tool. Covers the course lab, the Kafka labs and the crypto project."""
+"""Which containers belong to which tool. HDFS is the main one; the others are optional."""
+import re
+
 from . import docker
 from .docker import ToolError
 
 # part: the container names it can have, best first
 PARTS = {
     "namenode": ["namenode"],
-    "datanode": ["datanode"],
+    "datanode": ["datanode", "datanode1"],
+    "datanode-2": ["datanode2", "datanode-2"],
+    "datanode-3": ["datanode3", "datanode-3"],
     "resourcemanager": ["resourcemanager"],
     "nodemanager": ["nodemanager"],
     "historyserver": ["historyserver"],
-    "hive-db": ["hive-metastore-db", "hive-postgres"],
+    "hive-db": ["hive-metastore-db", "hive-postgres", "hive-metastore-postgresql"],
     "hive-metastore": ["hive-metastore"],
     "hive-server": ["hive-server", "hiveserver"],
     "hbase-master": ["hbase-master"],
@@ -21,16 +25,13 @@ PARTS = {
     "kafka-2": ["kafka-cluster-broker-2"],
     "kafka-3": ["kafka-cluster-broker-3"],
     "kafka-ui": ["kafka-ui"],
-    "producer-bybit": ["producer-bybit"],
-    "producer-kraken": ["producer-kraken"],
     "flink-jobmanager": ["flink-jobmanager"],
     "flink-taskmanager": ["flink-taskmanager"],
-    "flink-influx-writer": ["flink-influx-writer"],
-    "flume": ["flume-agent2"],
+    "flume": ["flume", "flume-agent", "flume-agent1", "flume-agent2"],
     "influxdb": ["influxdb"],
     "grafana": ["grafana"],
-    "airflow-db": ["bigdatap-airflow-db", "airflow-postgres"],
-    "airflow": ["bigdatap-airflow", "airflow-webserver"],
+    "airflow-db": ["airflow-db", "airflow-postgres"],
+    "airflow": ["airflow-webserver", "airflow"],
     "airflow-scheduler": ["airflow-scheduler"],
     "jupyter": ["jupyter"],
     "zeppelin": ["zeppelin"],
@@ -38,7 +39,7 @@ PARTS = {
 
 # id, name, page, main part, all parts, tools that must run first, web page port inside the container
 TOOLS = [
-    ("hdfs", "HDFS", "hdfs", "namenode", ["namenode", "datanode"], [], 9870),
+    ("hdfs", "HDFS", "hdfs", "namenode", ["namenode", "datanode", "datanode-2", "datanode-3"], [], 9870),
     ("hbase", "HBase", "hbase", "hbase-master", ["hbase-master", "hbase-regionserver"], ["hdfs"], 16010),
     ("hive", "Hive", "hive", "hive-server", ["hive-db", "hive-metastore", "hive-server"], ["hdfs"], 10002),
     ("spark", "Spark", "spark", "spark-master", ["spark-master", "spark-worker"], [], 8080),
@@ -49,18 +50,17 @@ TOOLS = [
     ("influxdb", "InfluxDB", "influxdb", "influxdb", ["influxdb"], [], 8086),
     ("grafana", "Grafana", "grafana", "grafana", ["grafana"], ["influxdb"], 3000),
     ("airflow", "Airflow", "airflow", "airflow", ["airflow-db", "airflow", "airflow-scheduler"], [], 8080),
-    ("producers", "Crypto producers", "pipeline", "producer-bybit",
-     ["producer-bybit", "producer-kraken", "flink-influx-writer"], ["kafka"], None),
     ("notebooks", "Notebooks", "overview", "jupyter", ["jupyter", "zeppelin"], [], None),
 ]
 BY_ID = {t[0]: t for t in TOOLS}
-PIPELINE = ["kafka", "hdfs", "influxdb", "producers", "flume", "flink", "grafana", "spark", "airflow"]
 
 
 def find(part):
     """The container for a part: a running one if there is one, else a stopped one, else None."""
     here = docker.containers()
     have = [here[n] for n in PARTS[part] if n in here]
+    # docker compose often adds the project in front and a number behind: myproject-namenode-1
+    have += [c for n in PARTS[part] for c in here.values() if c not in have and re.search(rf"[-_]{re.escape(n)}([-_]1)?$", c["name"])]
     return next((c for c in have if c["running"]), have[0] if have else None)
 
 
@@ -71,7 +71,7 @@ def need(part, label=None):
     if c is None:
         raise ToolError(f"{label} has no container on this computer yet. Create it with your docker compose file.", 409)
     if not c["running"]:
-        raise ToolError(f"{label} is stopped. Start it on the Overview page.", 409)
+        raise ToolError(f"{label} is stopped. Start it on the Containers page.", 409)
     return c["name"]
 
 
@@ -81,7 +81,8 @@ def url(part, inner, label=None):
     port = find(part)["ports"].get(inner)
     if not port:
         raise ToolError(f"{label or part} is running, but its port {inner} is not open to this computer.", 409)
-    return f"http://localhost:{port}"
+    # not localhost: Windows tries IPv6 first and can lose two seconds on every request
+    return f"http://127.0.0.1:{port}"
 
 
 def overview():
@@ -93,25 +94,13 @@ def overview():
         up = sum(c["running"] for c in have)
         state = "missing" if not have else "running" if up == len(have) else "stopped" if not (m and m["running"]) else "partial"
         port = m and m["running"] and m["ports"].get(web)
-        rows.append({"id": tid, "name": name, "page": page, "state": state, "containers": have,
+        rows.append({"id": tid, "name": name, "page": page, "state": state, "containers": have, "main": m["name"] if m else None,
                      "web": f"http://localhost:{port}" if port else None})
     ui = find("kafka-ui")
     if ui and ui["running"] and ui["ports"].get(8080):
         next(r for r in rows if r["id"] == "kafka")["web"] = f"http://localhost:{ui['ports'][8080]}"
     other = [c for n, c in sorted(docker.containers().items()) if n not in used]
-    return {"tools": rows, "other": other, "setup": setup()}
-
-
-def setup():
-    """Which of the setups in this folder is running now."""
-    up = {n for n, c in docker.containers().items() if c["running"]}
-    if up & {"producer-bybit", "producer-kraken", "flume-agent2"}:
-        return "Crypto project"
-    if any(n.startswith("kafka-cluster-") for n in up):
-        return "Kafka cluster lab"
-    if any(n.startswith("kafka-lab-") for n in up):
-        return "Kafka lab"
-    return "Course lab" if up & {"namenode", "hbase-master", "hive-server", "spark-master"} else None
+    return {"tools": rows, "other": other}
 
 
 def start_tool(tid, seen=None):
@@ -131,13 +120,6 @@ def start_tool(tid, seen=None):
         if not c["running"]:
             docker.change(c["name"], "start")
             started.append(c["name"])
-    return started
-
-
-def start_pipeline():
-    seen, started = set(), []
-    for t in PIPELINE:
-        started += start_tool(t, seen)
     return started
 
 

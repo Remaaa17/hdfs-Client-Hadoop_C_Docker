@@ -1,11 +1,9 @@
-"""InfluxDB queries and the list of Grafana dashboards."""
+"""InfluxDB queries and the address of Grafana."""
 import csv
 import io
 import json
-import re
 
 from . import docker, tools
-from .compute import CRYPTO
 from .docker import ToolError
 
 # the token stays inside the container, where InfluxDB's own settings already hold it
@@ -56,13 +54,4 @@ def measurements(bucket):
 def grafana():
     g = tools.find("grafana")
     port = g and g["running"] and g["ports"].get(3000)
-    found = []
-    for f in (CRYPTO / "grafana" / "provisioning" / "dashboards").glob("*.json"):
-        try:
-            d = json.loads(f.read_text(encoding="utf-8"))
-            found.append({"title": d["title"], "about": d.get("description") or "", "panels": len(d.get("panels", [])),
-                          "url": f"http://localhost:{port}/d/{d['uid']}" if port and re.fullmatch(r"[\w\-]+", d["uid"]) else None})
-        except (ValueError, KeyError, OSError):
-            continue
-    return {"running": bool(port), "web": f"http://localhost:{port}" if port else None,
-            "dashboards": sorted(found, key=lambda d: d["title"])}
+    return {"running": bool(g and g["running"]), "web": f"http://localhost:{port}" if port else None}

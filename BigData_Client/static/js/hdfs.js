@@ -1,8 +1,20 @@
-import { h, fill, api, act, ask, button, bytes, num, count, when, head, dialog, confirm, confirmName, table, toast, q, tag } from "./ui.js";
+import { typeIn } from "./terminal.js";
+import { main } from "./main.js";
+import { copy, h, fill, api, act, ask, button, bytes, num, count, when, head, dialog, confirm, confirmName, table, toast, q, tag } from "./ui.js";
 
 const go = path => { location.hash = "#/hdfs/" + path.split("/").filter(Boolean).map(encodeURIComponent).join("/"); };
+const RM = "This command deletes for good, unless trash is on in Hadoop's settings. The GUI kept a copy in HDFS trash.";
 const parent = p => p.replace(/\/[^/]*$/, "") || "/";
 const join = (a, b) => (a === "/" ? "" : a) + "/" + b;
+// A path as the terminal needs it: HDFS reads * ? [ ] { } as patterns, and the shell reads spaces and quotes
+export const sh = p => { p = p.replace(/[\\*?[\]{}]/g, "\\$&"); return /^[\w\/.:=@%+,-]+$/.test(p) ? p : "'" + p.replaceAll("'", "'\\''") + "'"; };
+const dfs = (what, ...paths) => `hdfs dfs -${what} ${paths.map(sh).join(" ")}`;
+const remove1 = i => dfs(i.dir ? "rm -r" : "rm", i.path);
+// The strip that shows the last action as a command
+export function strip() {
+  const code = h("code"), note = h("div.dim"), box = h("div.same-strip", h("span.dim", "In the terminal"), code, h("div.row", button("Copy", () => copy(code.textContent)), button("Open in terminal", () => typeIn(main("hdfs"), code.textContent))), note);
+  return { box, say(text, about = "") { code.textContent = text; note.textContent = about; note.hidden = !about; } };
+}
 const open = new Set(["/"]);          // folders open in the tree, kept while you move around
 const uploads = h("div.panel.uploads", { hidden: true });
 
@@ -12,8 +24,10 @@ export async function files(box, ctx) {
   const tree = h("div.panel.tree"), list = h("div.panel"), bar = h("div.row"), facts = h("div.facts.dim"), health = h("div");
   const search = h("input", { type: "search", placeholder: "Filter this folder", oninput: e => { find = e.target.value.toLowerCase(); draw(); } });
   const pickFile = h("input", { type: "file", multiple: true, hidden: true, onchange: e => { send([...e.target.files]); e.target.value = ""; } });
+  const same = strip();
+  same.say(dfs("ls", path));
   const crumbs = h("nav.crumbs", { "aria-label": "Path" }, button("/", () => go("/"), "link"), path.split("/").filter(Boolean).map((p, i, a) => [i > 0 && "/", button(p, () => go("/" + a.slice(0, i + 1).join("/")), "link")]));
-  const right = h("div.stack", h("div.row", crumbs, h("span.push"), search), bar, uploads, list, facts);
+  const right = h("div.stack", h("div.row", crumbs, h("span.push"), search), bar, same.box, uploads, list, facts);
   fill(box, head("HDFS files", null, button("New folder", newFolder), button("Upload", () => pickFile.click(), "main"), pickFile), health, h("div.split", tree, right));
 
   for (let p = path; ; p = parent(p)) { open.add(p); if (p === "/") break; }
@@ -38,6 +52,7 @@ export async function files(box, ctx) {
     else if (e.ctrlKey || e.metaKey) chosen.has(item.path) ? chosen.delete(item.path) : chosen.set(item.path, item);
     else chosen = new Map([[item.path, item]]);
     last = item.path; draw();
+    if (chosen.size === 1) { const one = [...chosen.values()][0]; same.say(dfs(one.dir ? "ls" : "cat", one.path)); }
   }
   function draw() {
     const c = [...chosen.values()], one = c.length === 1 && c[0];
@@ -54,16 +69,17 @@ export async function files(box, ctx) {
   const download = i => h("a.button", { href: "/api/hdfs/download?" + q({ path: i.path }), download: i.name }, "Download");
   const changed = async text => { toast(text); chosen.clear(); await load(); drawTree(); };
 
-  function newFolder() { ask("New folder", { fields: [{ name: "name", label: "Name" }], go: "Create folder", submit: async v => { await api("hdfs/mkdir", { folder: path, name: v.name }); changed(`Created ${v.name}`); } }); }
-  function rename(i) { ask("Rename", { fields: [{ name: "name", label: "New name", value: i.name }], go: "Rename", submit: async v => { if (!v.name.trim() || /[/:\\]/.test(v.name)) throw new Error("A name cannot be empty or contain / \\ or :"); await api("hdfs/move", { from: i.path, to: join(path, v.name.trim()) }); changed(`Renamed to ${v.name.trim()}`); } }); }
-  function moveTo(c) { ask(c.length === 1 ? `Move ${c[0].name}` : `Move ${c.length} items`, { fields: [{ name: "to", label: "To folder", value: path, hint: "The full path of a folder that exists." }], go: "Move", submit: async v => {
+  function newFolder() { ask("New folder", { fields: [{ name: "name", label: "Name" }], go: "Create folder", command: v => dfs("mkdir", join(path, v.name.trim() || "NAME")), submit: async v => { await api("hdfs/mkdir", { folder: path, name: v.name }); changed(`Created ${v.name}`); same.say(dfs("mkdir", join(path, v.name.trim()))); } }); }
+  function rename(i) { ask("Rename", { fields: [{ name: "name", label: "New name", value: i.name }], go: "Rename", command: v => dfs("mv", i.path, join(path, v.name.trim() || "NAME")), submit: async v => { if (!v.name.trim() || /[/:\\]/.test(v.name)) throw new Error("A name cannot be empty or contain / \\ or :"); await api("hdfs/move", { from: i.path, to: join(path, v.name.trim()) }); changed(`Renamed to ${v.name.trim()}`); same.say(dfs("mv", i.path, join(path, v.name.trim())), "Renaming is a move inside the same folder."); } }); }
+  function moveTo(c) { ask(c.length === 1 ? `Move ${c[0].name}` : `Move ${c.length} items`, { fields: [{ name: "to", label: "To folder", value: path, hint: "The full path of a folder that exists." }], go: "Move", command: v => dfs("mv", ...c.map(i => i.path), v.to || "/"), submit: async v => {
     const t = await api("hdfs/exists?" + q({ path: v.to })); if (!t.item?.dir) throw new Error("There is no folder with this path.");
     for (const i of c) await api("hdfs/move", { from: i.path, to: join(v.to.replace(/\/+$/, "") || "/", i.name) });
-    changed("Moved");
+    changed("Moved"); same.say(dfs("mv", ...c.map(i => i.path), v.to));
   } }); }
-  function remove(c) { const n = c.length === 1 ? c[0].name : `${c.length} items`; confirm(`Delete ${n}?`, "It moves to the HDFS trash, where you can restore it.", "Move to trash", async () => { try { for (const i of c) await api("hdfs/trash", { path: i.path }); } catch (e) { load(); throw e; } changed(`Moved ${n} to the trash`); }); }
-  function access(i) { ask(`Access to ${i.name}`, { fields: [{ name: "permission", label: "Permission", value: i.permission, hint: "Owner, group, others. 755: everyone reads, only the owner writes." }, { name: "owner", label: "Owner", value: i.owner }, { name: "group", label: "Group", value: i.group }], submit: async v => {
-    await api("hdfs/access", { path: i.path, permission: v.permission !== i.permission ? v.permission : null, owner: v.owner !== i.owner ? v.owner : null, group: v.group !== i.group ? v.group : null }); changed("Access changed"); } }); }
+  function remove(c) { const n = c.length === 1 ? c[0].name : `${c.length} items`; confirm(`Delete ${n}?`, "It moves to HDFS trash, where you can restore it. The terminal command below deletes for good, unless trash is on in Hadoop's settings.", "Move to trash", async () => { try { for (const i of c) await api("hdfs/trash", { path: i.path }); } catch (e) { load(); throw e; } changed(`Moved ${n} to the trash`); same.say(c.map(remove1).join(" && "), RM); }, true, () => c.map(remove1).join("\n")); }
+  const own = (i, v) => [v.permission !== i.permission && dfs("chmod " + sh(v.permission), i.path), (v.owner !== i.owner || v.group !== i.group) && dfs("chown " + sh(`${v.owner}:${v.group}`), i.path)].filter(Boolean);
+  function access(i) { ask(`Access to ${i.name}`, { fields: [{ name: "permission", label: "Permission", value: i.permission, hint: "Owner, group, others. 755: everyone reads, only the owner writes." }, { name: "owner", label: "Owner", value: i.owner }, { name: "group", label: "Group", value: i.group }], command: v => own(i, v).join("\n") || "Change a value to see the command.", submit: async v => {
+    await api("hdfs/access", { path: i.path, permission: v.permission !== i.permission ? v.permission : null, owner: v.owner !== i.owner ? v.owner : null, group: v.group !== i.group ? v.group : null }); changed("Access changed"); if (own(i, v).length) same.say(own(i, v).join(" && ")); } }); }
 
   // upload
   let depth = 0;
@@ -84,7 +100,7 @@ export async function files(box, ctx) {
         if (old) { overwrite = await replace(f, old); if (!overwrite) continue; }
       } catch (e) { toast(e.message, true); continue; }
       const ok = await upload(path, f, overwrite);
-      if (ok && ctx.alive()) await load().catch(() => { });
+      if (ok && ctx.alive()) { same.say(dfs(overwrite ? "put -f" : "put", "/tmp/" + f.name, join(path, f.name)), `The terminal sees the container's disk, not yours. First copy the file there, in PowerShell: docker cp "${f.name}" ${main("hdfs") || "namenode"}:/tmp/`); await load().catch(() => { }); }
     }
   }
   const replace = (f, old) => new Promise(done => { let yes = false; const d = confirm(`Replace ${f.name}?`, `A file with this name is already here: ${bytes(old.size)}, changed ${when(old.modified)}. The new one is ${bytes(f.size)}. The old file moves to the trash.`, "Replace", async () => { yes = true; }); d.addEventListener("close", () => done(yes)); });
@@ -137,6 +153,7 @@ function preview(i) {
     load(65536);
     const kind = (i.name.replace(/\.gz$/, "").match(/\.(parquet|orc|json|csv)$/i) || [])[1]?.toLowerCase();
     return h("div.in", h("div.row", h("h2", i.name)), h("p.dim.mono", i.path), h("div.facts", h("span", bytes(i.size)), h("span", when(i.modified)), h("span", count(i.replication, "copy", "copies"))),
+      h("div.field", h("span.dim", "The same in the terminal"), h("code.same", dfs(/\.gz$/.test(i.name) ? "text" : "cat", i.path) + "\n" + dfs("get", i.path, "/tmp/"))),
       body, h("div.row", h("a.button", { href: "/api/hdfs/download?" + q({ path: i.path }), download: i.name }, "Download"),
         kind && button("Query with Spark SQL", () => { sessionStorage.sparkQuery = `SELECT * FROM ${kind}.\`hdfs://namenode:9000${i.path}\` LIMIT 100`; close(); location.hash = "#/sparksql"; }), button("Close", close, "push")));
   }, { wide: true });

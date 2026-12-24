@@ -1,4 +1,4 @@
-"""Against running containers. Set BDC_BENCH=1. Works in /crypto/bdc-test and cleans up after itself."""
+"""Against running containers. Set BDC_BENCH=1. Works in /bdc-test and, if it does not exist yet, /practice, and cleans up after itself."""
 import io
 import os
 import sys
@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bdc import compute, dashboards, docker, hbase, hdfs, jobs, kafka, sql  # noqa: E402
+from bdc import compute, dashboards, docker, hbase, hdfs, jobs, kafka, learn, sql, terminal  # noqa: E402
 from bdc.docker import ToolError  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not os.environ.get("BDC_BENCH"), reason="needs the containers")
-D = "/crypto/bdc-test"
+D = "/bdc-test"
 
 
 def wait(job, seconds=120):
@@ -27,7 +27,7 @@ def wait(job, seconds=120):
 def folder():
     if hdfs.exists(D):
         hdfs.api("DELETE", "DELETE", D, recursive="true")
-    hdfs.mkdir("/crypto", "bdc-test")
+    hdfs.mkdir("/", "bdc-test")
     yield D
     if hdfs.exists(D):
         hdfs.api("DELETE", "DELETE", D, recursive="true")
@@ -77,7 +77,25 @@ def test_empty_file_and_gzip(folder):
 
 def test_missing_file_says_so():
     with pytest.raises(ToolError, match="does not exist"):
-        hdfs.download("/crypto/nothing-here")
+        hdfs.download("/nothing-here")
+
+
+def test_every_lesson_command_does_what_its_check_expects():
+    if hdfs.exists("/practice"):
+        pytest.skip("/practice exists, and this test would delete it")
+    try:
+        for step in learn.STEPS.values():
+            if "check" in step:
+                before = learn.check(step["id"])["ok"]
+                assert not before, step["id"] + " was already true before the command"
+            docker.execute("namenode", ["bash", "-c", step["cmd"]], 90, env={"HADOOP_CLIENT_OPTS": terminal.FAST})
+            print("ran", step["id"], flush=True)
+            if "check" in step:
+                assert learn.check(step["id"])["ok"], step["id"]
+        assert len(learn.prepare()) == 4 and learn.prepare() == []
+    finally:
+        if hdfs.exists("/practice"):
+            hdfs.api("DELETE", "DELETE", "/practice", recursive="true")
 
 
 def test_stop_ends_the_program_inside_the_container():
@@ -159,7 +177,7 @@ def test_hbase():
 
 
 def test_influx_and_airflow():
-    assert "crypto-realtime" in dashboards.buckets()
+    assert isinstance(dashboards.buckets(), list)
     with pytest.raises(ToolError, match="undefined identifier"):
         dashboards.flux("bad")
-    assert compute.airflow()[0]["id"] == "crypto_batch" and compute.airflow()[0]["paused"] is False
+    assert all(d["id"] for d in compute.airflow())

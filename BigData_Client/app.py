@@ -1,4 +1,4 @@
-"""Big Data Client. Run it, and the page opens in your browser: python app.py"""
+"""HDFS Client. Run it, and the page opens in your browser: python app.py"""
 import argparse
 import secrets
 import socket
@@ -9,11 +9,10 @@ from urllib.parse import quote, urlsplit
 from flask import Flask, Response, abort, jsonify, make_response, request
 from flask_sock import Sock
 
-from bdc import compute, dashboards, docker, hbase, hdfs, jobs, kafka, pipeline, sql, terminal, tools
+from bdc import compute, dashboards, docker, hbase, hdfs, jobs, kafka, learn, sql, terminal, tools
 from bdc.docker import ToolError
 
 PORT = 8500
-COOKIE = "bdc_session"
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config.update(TOKEN=secrets.token_urlsafe(32), HOSTS={f"localhost:{PORT}", f"127.0.0.1:{PORT}"},
                   SEND_FILE_MAX_AGE_DEFAULT=0, SOCK_SERVER_OPTIONS={"ping_interval": 25})
@@ -22,6 +21,10 @@ sock = Sock(app)
 
 # ---------- only this page, on this computer ----------
 
+def cookie():
+    """Browsers share cookies between ports, so two clients on one computer need two names."""
+    return "bdc_session_" + request.host.rpartition(":")[2]
+
 @app.before_request
 def guard():
     # stops other web sites that point their own name at this computer
@@ -29,7 +32,7 @@ def guard():
         abort(403)
     if not request.path.startswith("/api/"):
         return
-    if not secrets.compare_digest(request.cookies.get(COOKIE, ""), app.config["TOKEN"]):
+    if not secrets.compare_digest(request.cookies.get(cookie(), ""), app.config["TOKEN"]):
         return jsonify(error="The client was restarted. Reload this page."), 401
     origin = request.headers.get("Origin")
     if origin and urlsplit(origin).netloc != request.host:
@@ -70,7 +73,7 @@ def broken(e):
 @app.get("/")
 def home():
     r = make_response(app.send_static_file("index.html"))
-    r.set_cookie(COOKIE, app.config["TOKEN"], httponly=True, samesite="Strict")
+    r.set_cookie(cookie(), app.config["TOKEN"], httponly=True, samesite="Strict")
     return r
 
 
@@ -375,7 +378,7 @@ def api_airflow_do(dag, action):
     return ok()
 
 
-# ---------- dashboards and pipeline ----------
+# ---------- dashboards ----------
 
 @app.get("/api/grafana")
 def api_grafana():
@@ -397,19 +400,21 @@ def api_influx_query():
     return ok(dashboards.flux(*body("query")))
 
 
-@app.get("/api/pipeline")
-def api_pipeline():
-    return ok(pipeline.look())
+# ---------- lessons ----------
+
+@app.get("/api/learn")
+def api_learn():
+    return ok(learn.BOOK)
 
 
-@app.post("/api/pipeline/start")
-def api_pipeline_start():
-    return ok({"started": tools.start_pipeline()})
+@app.post("/api/learn/check")
+def api_learn_check():
+    return ok(learn.check(*body("step")))
 
 
-@app.post("/api/pipeline/step/<step>")
-def api_pipeline_step(step):
-    return ok(compute.crypto_step(step).brief())
+@app.post("/api/learn/prepare")
+def api_learn_prepare():
+    return ok({"made": learn.prepare()})
 
 
 @sock.route("/api/terminal/<container>")
@@ -421,7 +426,7 @@ def api_terminal(ws, container):
 
 
 def main():
-    a = argparse.ArgumentParser(description="Big Data Client")
+    a = argparse.ArgumentParser(description="HDFS Client")
     a.add_argument("--port", type=int, default=PORT)
     a.add_argument("--no-browser", action="store_true")
     o = a.parse_args()
@@ -433,7 +438,7 @@ def main():
             print(f"Port {o.port} is already used. If the client is already running, open {address}\n"
                   f"Otherwise choose another port: python app.py --port {o.port + 1}")
             return 1
-    print(f"Big Data Client is running at {address}\nKeep this window open. Press Ctrl+C to stop.")
+    print(f"HDFS Client is running at {address}\nKeep this window open. Press Ctrl+C to stop.")
     if not o.no_browser:
         threading.Timer(1, webbrowser.open, [address]).start()
     app.run("127.0.0.1", o.port, threaded=True)

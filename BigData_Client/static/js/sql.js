@@ -2,7 +2,7 @@ import { h, fill, api, button, head, follow, grid, store, act, q, waiting, when 
 
 const EXAMPLES = {
   hive: ["SHOW DATABASES", "SHOW TABLES", "SELECT current_date"],
-  spark: ["SELECT source, count(*) AS trades FROM parquet.`hdfs://namenode:9000/crypto/batch/clean_trades` GROUP BY source", "SELECT * FROM parquet.`hdfs://namenode:9000/crypto/batch/features` LIMIT 100", "SHOW TABLES"],
+  spark: ["SELECT * FROM csv.`hdfs://namenode:9000/practice/data/students.csv`", "SHOW TABLES"],
 };
 function editor(engine, title, about, browse) {
   return async (box, ctx) => {

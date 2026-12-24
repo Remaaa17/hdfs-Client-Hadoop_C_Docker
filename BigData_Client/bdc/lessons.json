@@ -1,0 +1,929 @@
+{
+ "lessons": [
+  {
+   "id": "look",
+   "title": "Look around",
+   "goal": "See what HDFS is and list what is in it.",
+   "about": "HDFS keeps files on many computers as if they were one disk. The NameNode remembers the names and folders. The DataNodes keep the contents. You talk to it with hdfs dfs, followed by a command that looks like Linux with a dash in front.",
+   "steps": [
+    {
+     "id": "look-ls",
+     "text": "List the top folder of HDFS.",
+     "cmd": "hdfs dfs -ls /",
+     "gui": "Open HDFS files. The list shows the same names, owners and permissions.",
+     "link": "/"
+    },
+    {
+     "id": "look-linux",
+     "text": "Now list the top folder of the Linux container. The result is different: ls shows the container's own disk, and hdfs dfs -ls shows HDFS.",
+     "cmd": "ls /",
+     "gui": "The GUI shows only HDFS. The container's own disk is reached from the terminal."
+    },
+    {
+     "id": "look-help",
+     "text": "Every command explains itself.",
+     "cmd": "hdfs dfs -help ls",
+     "gui": "Open Command list in the menu."
+    }
+   ]
+  },
+  {
+   "id": "folders",
+   "title": "Make folders",
+   "goal": "Build a place to practise.",
+   "about": "All lessons work inside /practice, so nothing else in your HDFS is touched.",
+   "steps": [
+    {
+     "id": "folders-mkdir",
+     "text": "Make the practice folder. If it says File exists, you already have it.",
+     "cmd": "hdfs dfs -mkdir /practice",
+     "gui": "Open /, press New folder and type practice.",
+     "link": "/",
+     "check": {
+      "dir": "/practice"
+     }
+    },
+    {
+     "id": "folders-parents",
+     "text": "Make several folders at once. -p also creates the folders above it.",
+     "cmd": "hdfs dfs -mkdir -p /practice/data/2026",
+     "gui": "Make data inside practice, open it, then make 2026.",
+     "link": "/practice",
+     "check": {
+      "dir": "/practice/data/2026"
+     }
+    },
+    {
+     "id": "folders-tree",
+     "text": "List everything below a folder. -R means recursive.",
+     "cmd": "hdfs dfs -ls -R /practice",
+     "gui": "Open the small arrows in the folder tree.",
+     "link": "/practice"
+    },
+    {
+     "id": "folders-try",
+     "try": true,
+     "text": "Make a folder named results inside /practice.",
+     "cmd": "hdfs dfs -mkdir /practice/results",
+     "check": {
+      "dir": "/practice/results"
+     }
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "title": "Put files in and read them",
+   "goal": "Move data between a normal disk and HDFS.",
+   "about": "A file starts on a normal disk. put copies it into HDFS, cat reads it there, and get copies it back.",
+   "steps": [
+    {
+     "id": "files-local",
+     "text": "Make a small table on the container's own disk. It is not in HDFS yet.",
+     "cmd": "printf 'id,name,city,grade\\n1,Mona,Cairo,91\\n2,Omar,Giza,78\\n3,Sara,Aswan,85\\n' > /tmp/students.csv",
+     "gui": "Write the same lines in Notepad and save them as students.csv."
+    },
+    {
+     "id": "files-put",
+     "text": "Copy it into HDFS. If the file is already there, add -f after -put to replace it.",
+     "cmd": "hdfs dfs -put /tmp/students.csv /practice/data/",
+     "gui": "Open /practice/data and drop students.csv on the list, or press Upload.",
+     "link": "/practice/data",
+     "check": {
+      "file": "/practice/data/students.csv"
+     }
+    },
+    {
+     "id": "files-cat",
+     "text": "Read it from HDFS. For a large file use -head or -tail, which show only 1 KB.",
+     "cmd": "hdfs dfs -cat /practice/data/students.csv",
+     "gui": "Click the file name to preview it.",
+     "link": "/practice/data"
+    },
+    {
+     "id": "files-append",
+     "text": "Add a line at the end. HDFS files can grow, but nothing in the middle can be changed.",
+     "cmd": "echo '4,Ali,Tanta,88' | hdfs dfs -appendToFile - /practice/data/students.csv",
+     "gui": "The GUI cannot append. Add the line 4,Ali,Tanta,88 in Notepad, upload the file again and choose Replace.",
+     "link": "/practice/data",
+     "check": {
+      "contains": [
+       "/practice/data/students.csv",
+       "4,Ali,Tanta,88"
+      ]
+     }
+    },
+    {
+     "id": "files-get",
+     "text": "Copy the file back to the container's disk and read it there.",
+     "cmd": "hdfs dfs -get -f /practice/data/students.csv /tmp/copy.csv && cat /tmp/copy.csv",
+     "gui": "Choose the file and press Download.",
+     "link": "/practice/data"
+    },
+    {
+     "id": "files-try",
+     "try": true,
+     "text": "Make a file /practice/data/hello.txt with the word hello in it. A dash after -put means: read what the last command printed.",
+     "cmd": "echo hello | hdfs dfs -put - /practice/data/hello.txt",
+     "check": {
+      "contains": [
+       "/practice/data/hello.txt",
+       "hello"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "move",
+   "title": "Copy, move and rename",
+   "goal": "Organise files without downloading them.",
+   "about": "Moving is instant, because only the NameNode changes a name. Copying reads and writes all the data again.",
+   "steps": [
+    {
+     "id": "move-cp",
+     "text": "Copy a file inside HDFS.",
+     "cmd": "hdfs dfs -cp /practice/data/students.csv /practice/data/backup.csv",
+     "gui": "The GUI has no copy. Download the file and upload it with the new name, or use the terminal.",
+     "link": "/practice/data",
+     "check": {
+      "file": "/practice/data/backup.csv"
+     }
+    },
+    {
+     "id": "move-mv",
+     "text": "Move it to another folder.",
+     "cmd": "hdfs dfs -mv /practice/data/backup.csv /practice/data/2026/",
+     "gui": "Choose the row, press Move and type /practice/data/2026.",
+     "link": "/practice/data",
+     "check": {
+      "file": "/practice/data/2026/backup.csv"
+     }
+    },
+    {
+     "id": "move-rename",
+     "text": "Rename it. There is no rename command: it is a move inside the same folder.",
+     "cmd": "hdfs dfs -mv /practice/data/2026/backup.csv /practice/data/2026/students_2026.csv",
+     "gui": "Choose the row and press Rename.",
+     "link": "/practice/data/2026",
+     "check": {
+      "file": "/practice/data/2026/students_2026.csv"
+     }
+    },
+    {
+     "id": "move-try",
+     "try": true,
+     "text": "Copy students.csv to /practice/data/2026 with the name final.csv.",
+     "cmd": "hdfs dfs -cp /practice/data/students.csv /practice/data/2026/final.csv",
+     "check": {
+      "file": "/practice/data/2026/final.csv"
+     }
+    }
+   ]
+  },
+  {
+   "id": "space",
+   "title": "Measure space",
+   "goal": "Find out what uses the disk.",
+   "about": "HDFS is made for few, large files. Many tiny ones fill the NameNode's memory, so it helps to count them.",
+   "steps": [
+    {
+     "id": "space-du",
+     "text": "Size of everything in a folder. The first number is the size, the second includes all copies. -h makes the numbers readable.",
+     "cmd": "hdfs dfs -du -h /practice/data",
+     "gui": "The line below the file list shows the size of the folder.",
+     "link": "/practice/data"
+    },
+    {
+     "id": "space-count",
+     "text": "Count folders, files and bytes, in this order.",
+     "cmd": "hdfs dfs -count -v /practice",
+     "gui": "The same line shows the number of files.",
+     "link": "/practice"
+    },
+    {
+     "id": "space-df",
+     "text": "Free space in the whole of HDFS.",
+     "cmd": "hdfs dfs -df -h /",
+     "gui": "Used and Free are at the top of HDFS files.",
+     "link": "/"
+    },
+    {
+     "id": "space-stat",
+     "text": "Facts about one file: size, copies and block size.",
+     "cmd": "hdfs dfs -stat 'size %b, copies %r, block size %o' /practice/data/students.csv",
+     "gui": "Click the file name. Size, date and copies are above the contents.",
+     "link": "/practice/data"
+    }
+   ]
+  },
+  {
+   "id": "access",
+   "title": "Permissions",
+   "goal": "Decide who may read and write.",
+   "about": "Three digits: owner, group, everyone else. Add 4 for read, 2 for write and 1 for open. So 640 means the owner reads and writes, the group reads, and others get nothing. A practice HDFS often stores permissions without enforcing them.",
+   "steps": [
+    {
+     "id": "access-chmod",
+     "text": "Let only the owner write and only the group read.",
+     "cmd": "hdfs dfs -chmod 640 /practice/data/students.csv",
+     "gui": "Choose the row, press Access and type 640.",
+     "link": "/practice/data",
+     "check": {
+      "permission": [
+       "/practice/data/students.csv",
+       "640"
+      ]
+     }
+    },
+    {
+     "id": "access-chown",
+     "text": "Give the file to another owner and group.",
+     "cmd": "hdfs dfs -chown student:class /practice/data/students.csv",
+     "gui": "Press Access, then type student as the owner and class as the group.",
+     "link": "/practice/data",
+     "check": {
+      "owner": [
+       "/practice/data/students.csv",
+       "student",
+       "class"
+      ]
+     }
+    },
+    {
+     "id": "access-ls",
+     "text": "See the result. rw-r----- is 640 written in letters.",
+     "cmd": "hdfs dfs -ls /practice/data",
+     "gui": "Look at the Owner and Permission columns.",
+     "link": "/practice/data"
+    },
+    {
+     "id": "access-try",
+     "try": true,
+     "text": "Set the folder /practice/data to 750: the owner does everything, the group reads and opens, others get nothing.",
+     "cmd": "hdfs dfs -chmod 750 /practice/data",
+     "check": {
+      "permission": [
+       "/practice/data",
+       "750"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "blocks",
+   "title": "Blocks and copies",
+   "goal": "See how HDFS survives a broken computer.",
+   "about": "HDFS cuts a file into blocks of 128 MB and keeps copies of each block on different DataNodes. If one computer breaks, another still has the block.",
+   "steps": [
+    {
+     "id": "blocks-fsck",
+     "text": "See the blocks of a file and which DataNode holds them.",
+     "cmd": "hdfs fsck /practice/data/students.csv -files -blocks -locations",
+     "gui": "The GUI shows only the number of copies. Use the terminal for the rest."
+    },
+    {
+     "id": "blocks-report",
+     "text": "See every DataNode and its free space.",
+     "cmd": "hdfs dfsadmin -report",
+     "gui": "HDFS files warns you when no DataNode is connected.",
+     "link": "/"
+    },
+    {
+     "id": "blocks-setrep",
+     "text": "Ask for two copies. With only one DataNode, HDFS accepts this but cannot do it: run fsck again and look for Under replicated.",
+     "cmd": "hdfs dfs -setrep 2 /practice/data/students.csv",
+     "gui": "The number of copies can be changed only in the terminal. Click the file name to see it.",
+     "link": "/practice/data",
+     "check": {
+      "copies": [
+       "/practice/data/students.csv",
+       2
+      ]
+     }
+    },
+    {
+     "id": "blocks-try",
+     "try": true,
+     "text": "Set students.csv back to one copy.",
+     "cmd": "hdfs dfs -setrep 1 /practice/data/students.csv",
+     "check": {
+      "copies": [
+       "/practice/data/students.csv",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "delete",
+   "title": "Delete safely",
+   "goal": "Know what can come back and what cannot.",
+   "about": "In the terminal, -rm deletes for good unless trash is turned on in the Hadoop settings. Always read the path twice. In the GUI, Delete moves things to HDFS trash, where you can restore them.",
+   "steps": [
+    {
+     "id": "delete-file",
+     "text": "Delete one file.",
+     "cmd": "hdfs dfs -rm /practice/data/2026/students_2026.csv",
+     "gui": "Choose the row and press Delete. Then open HDFS trash to see it.",
+     "link": "/practice/data/2026",
+     "check": {
+      "missing": "/practice/data/2026/students_2026.csv"
+     }
+    },
+    {
+     "id": "delete-folder",
+     "text": "Delete a folder and everything in it. -r is needed for folders.",
+     "cmd": "hdfs dfs -rm -r /practice/data/2026",
+     "gui": "Choose the folder's row and press Delete.",
+     "link": "/practice/data",
+     "check": {
+      "missing": "/practice/data/2026"
+     }
+    },
+    {
+     "id": "delete-try",
+     "try": true,
+     "text": "You have finished. Clean up: delete /practice with everything in it.",
+     "cmd": "hdfs dfs -rm -r /practice",
+     "check": {
+      "missing": "/practice"
+     }
+    }
+   ]
+  }
+ ],
+ "guides": [
+  {
+   "tool": "hdfs",
+   "name": "HDFS",
+   "about": "Store and organise files. The lessons in Learn HDFS explain these step by step.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "hdfs dfs -ls /practice",
+     "about": "List a folder. Add -R for everything below it, -h for readable sizes.",
+     "gui": "HDFS files"
+    },
+    {
+     "group": "Look",
+     "cmd": "hdfs dfs -cat /practice/data/students.csv",
+     "about": "Print a whole file.",
+     "gui": "Click the file name"
+    },
+    {
+     "group": "Look",
+     "cmd": "hdfs dfs -head /practice/data/students.csv",
+     "about": "The first 1 KB of a file. Hadoop 3.1 or newer.",
+     "gui": "Click the file name"
+    },
+    {
+     "group": "Look",
+     "cmd": "hdfs dfs -tail /practice/data/students.csv",
+     "about": "The last 1 KB of a file. Add -f to follow it as it grows.",
+     "gui": ""
+    },
+    {
+     "group": "Look",
+     "cmd": "hdfs dfs -text /practice/data/students.csv",
+     "about": "Like -cat, but also opens .gz files.",
+     "gui": "Click the file name"
+    },
+    {
+     "group": "Look",
+     "cmd": "hdfs dfs -find /practice -name '*.csv'",
+     "about": "Find files by name in a folder and below it.",
+     "gui": "Filter, for one folder"
+    },
+    {
+     "group": "Look",
+     "cmd": "hdfs dfs -test -e /practice && echo yes",
+     "about": "Does a path exist? Useful in scripts. -d asks for a folder, -f for a file.",
+     "gui": ""
+    },
+    {
+     "group": "Create and copy",
+     "cmd": "hdfs dfs -mkdir -p /practice/data",
+     "about": "Make a folder, with the folders above it.",
+     "gui": "New folder"
+    },
+    {
+     "group": "Create and copy",
+     "cmd": "hdfs dfs -touchz /practice/empty.txt",
+     "about": "Make an empty file.",
+     "gui": ""
+    },
+    {
+     "group": "Create and copy",
+     "cmd": "hdfs dfs -put /tmp/students.csv /practice/data/",
+     "about": "Copy from the normal disk into HDFS. -f replaces a file.",
+     "gui": "Upload"
+    },
+    {
+     "group": "Create and copy",
+     "cmd": "hdfs dfs -get /practice/data/students.csv /tmp/",
+     "about": "Copy from HDFS to the normal disk.",
+     "gui": "Download"
+    },
+    {
+     "group": "Create and copy",
+     "cmd": "hdfs dfs -getmerge /practice/data /tmp/all.txt",
+     "about": "Join all files of a folder into one file on the normal disk.",
+     "gui": ""
+    },
+    {
+     "group": "Create and copy",
+     "cmd": "hdfs dfs -cp /practice/data/students.csv /practice/copy.csv",
+     "about": "Copy inside HDFS.",
+     "gui": ""
+    },
+    {
+     "group": "Create and copy",
+     "cmd": "hdfs dfs -appendToFile /tmp/students.csv /practice/data/students.csv",
+     "about": "Add a file to the end of one in HDFS.",
+     "gui": ""
+    },
+    {
+     "group": "Move and delete",
+     "cmd": "hdfs dfs -mv /practice/copy.csv /practice/data/",
+     "about": "Move or rename.",
+     "gui": "Move, Rename"
+    },
+    {
+     "group": "Move and delete",
+     "cmd": "hdfs dfs -rm /practice/data/copy.csv",
+     "about": "Delete a file, for good unless trash is on.",
+     "gui": "Delete, which can be undone"
+    },
+    {
+     "group": "Move and delete",
+     "cmd": "hdfs dfs -rm -r /practice/data",
+     "about": "Delete a folder with everything in it.",
+     "gui": "Delete, which can be undone"
+    },
+    {
+     "group": "Access",
+     "cmd": "hdfs dfs -chmod 640 /practice/data/students.csv",
+     "about": "Change permissions. -R includes everything below a folder.",
+     "gui": "Access"
+    },
+    {
+     "group": "Access",
+     "cmd": "hdfs dfs -chown student:class /practice/data/students.csv",
+     "about": "Change the owner and group.",
+     "gui": "Access"
+    },
+    {
+     "group": "Space and health",
+     "cmd": "hdfs dfs -du -h /practice",
+     "about": "Size of each item in a folder. -s gives one total.",
+     "gui": "Line below the file list"
+    },
+    {
+     "group": "Space and health",
+     "cmd": "hdfs dfs -df -h /",
+     "about": "Used and free space.",
+     "gui": "Top of HDFS files"
+    },
+    {
+     "group": "Space and health",
+     "cmd": "hdfs dfs -count -v /practice",
+     "about": "Number of folders, files and bytes.",
+     "gui": "Line below the file list"
+    },
+    {
+     "group": "Space and health",
+     "cmd": "hdfs dfs -setrep 1 /practice/data/students.csv",
+     "about": "Change the number of copies.",
+     "gui": ""
+    },
+    {
+     "group": "Space and health",
+     "cmd": "hdfs fsck /practice -files -blocks",
+     "about": "Check files and their blocks.",
+     "gui": ""
+    },
+    {
+     "group": "Space and health",
+     "cmd": "hdfs dfsadmin -report",
+     "about": "Every DataNode with its space.",
+     "gui": ""
+    },
+    {
+     "group": "Space and health",
+     "cmd": "hdfs dfsadmin -safemode get",
+     "about": "Is HDFS read-only at the moment? It is for about a minute after starting.",
+     "gui": "Warning on HDFS files"
+    }
+   ]
+  },
+  {
+   "tool": "hive",
+   "name": "Hive",
+   "about": "Ask questions about files in HDFS with SQL.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "beeline -u jdbc:hive2://localhost:10000 -n root",
+     "about": "Open the Hive prompt. Type !quit to leave.",
+     "gui": "Hive SQL"
+    },
+    {
+     "group": "Look",
+     "cmd": "beeline -u jdbc:hive2://localhost:10000 -n root -e 'SHOW DATABASES;'",
+     "about": "Run one statement and come back.",
+     "gui": "Hive SQL"
+    },
+    {
+     "group": "Look",
+     "cmd": "beeline -u jdbc:hive2://localhost:10000 -n root -e 'DESCRIBE practice_students;'",
+     "about": "Columns of a table.",
+     "gui": "Hive SQL, open the table"
+    },
+    {
+     "group": "Create and read",
+     "cmd": "beeline -u jdbc:hive2://localhost:10000 -n root -e \"CREATE TABLE practice_students (id INT, name STRING, city STRING, grade INT) ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' TBLPROPERTIES ('skip.header.line.count'='1');\"",
+     "about": "Make a table for a CSV file with a header line.",
+     "gui": "Hive SQL"
+    },
+    {
+     "group": "Create and read",
+     "cmd": "beeline -u jdbc:hive2://localhost:10000 -n root -e \"LOAD DATA INPATH '/practice/data/students.csv' INTO TABLE practice_students;\"",
+     "about": "Fill it from HDFS. The file moves into Hive's own folder.",
+     "gui": "Hive SQL"
+    },
+    {
+     "group": "Create and read",
+     "cmd": "beeline -u jdbc:hive2://localhost:10000 -n root -e 'SELECT city, avg(grade) FROM practice_students GROUP BY city;'",
+     "about": "Average grade for each city.",
+     "gui": "Hive SQL"
+    },
+    {
+     "group": "Delete",
+     "cmd": "beeline -u jdbc:hive2://localhost:10000 -n root -e 'DROP TABLE practice_students;'",
+     "about": "Delete the table and its data.",
+     "gui": "Hive SQL"
+    }
+   ]
+  },
+  {
+   "tool": "hbase",
+   "name": "HBase",
+   "about": "Read and change single rows quickly, by their key.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "hbase shell",
+     "about": "Open the HBase prompt. Type exit to leave.",
+     "gui": "HBase tables"
+    },
+    {
+     "group": "Look",
+     "cmd": "echo \"list\" | hbase shell -n",
+     "about": "List the tables.",
+     "gui": "HBase tables"
+    },
+    {
+     "group": "Look",
+     "cmd": "echo \"scan 'practice', {LIMIT => 10}\" | hbase shell -n",
+     "about": "Read the first 10 rows.",
+     "gui": "Click a table"
+    },
+    {
+     "group": "Look",
+     "cmd": "echo \"get 'practice', 'student1'\" | hbase shell -n",
+     "about": "Read one row by its key.",
+     "gui": "Start at row key"
+    },
+    {
+     "group": "Create and change",
+     "cmd": "echo \"create 'practice', 'info'\" | hbase shell -n",
+     "about": "Make a table with one column family named info.",
+     "gui": "New table"
+    },
+    {
+     "group": "Create and change",
+     "cmd": "echo \"put 'practice', 'student1', 'info:name', 'Mona'\" | hbase shell -n",
+     "about": "Write one value: table, row, column, value.",
+     "gui": "Add a value"
+    },
+    {
+     "group": "Delete",
+     "cmd": "echo \"deleteall 'practice', 'student1'\" | hbase shell -n",
+     "about": "Delete one row.",
+     "gui": "Delete row"
+    },
+    {
+     "group": "Delete",
+     "cmd": "printf \"disable 'practice'\\ndrop 'practice'\\n\" | hbase shell -n",
+     "about": "Delete a table. It must be disabled first.",
+     "gui": "Drop table"
+    }
+   ]
+  },
+  {
+   "tool": "spark",
+   "name": "Spark",
+   "about": "Process large files with Python or SQL.",
+   "rows": [
+    {
+     "group": "Start",
+     "cmd": "/spark/bin/pyspark --master 'local[2]'",
+     "about": "Open a Python prompt with Spark ready. Type exit() to leave.",
+     "gui": ""
+    },
+    {
+     "group": "Start",
+     "cmd": "/spark/bin/spark-sql --master 'local[2]' -e 'SELECT 1 + 1'",
+     "about": "Run one SQL statement.",
+     "gui": "Spark SQL"
+    },
+    {
+     "group": "Start",
+     "cmd": "/spark/bin/spark-submit --version",
+     "about": "Which version is this?",
+     "gui": ""
+    },
+    {
+     "group": "Run jobs",
+     "cmd": "/spark/bin/spark-submit --master 'local[2]' /spark/examples/src/main/python/pi.py 4",
+     "about": "Run a Python file. This example estimates pi.",
+     "gui": "Spark, Run a Python job"
+    },
+    {
+     "group": "Run jobs",
+     "cmd": "/spark/bin/spark-submit --master spark://spark-master:7077 /spark/examples/src/main/python/pi.py 4",
+     "about": "The same on the cluster. It needs a running worker.",
+     "gui": "Spark, Send it to the worker"
+    }
+   ]
+  },
+  {
+   "tool": "yarn",
+   "name": "YARN",
+   "about": "Shares the cluster's memory and processors between jobs.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "yarn node -list",
+     "about": "The computers in the cluster.",
+     "gui": "YARN"
+    },
+    {
+     "group": "Look",
+     "cmd": "yarn application -list -appStates ALL",
+     "about": "All jobs, also finished ones.",
+     "gui": "YARN"
+    },
+    {
+     "group": "Look",
+     "cmd": "yarn logs -applicationId application_ID",
+     "about": "The output of a job. Put a real id in place of application_ID.",
+     "gui": "YARN, Log"
+    },
+    {
+     "group": "Run and stop",
+     "cmd": "yarn jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar pi 2 10",
+     "about": "Run an example MapReduce job.",
+     "gui": ""
+    },
+    {
+     "group": "Run and stop",
+     "cmd": "yarn application -kill application_ID",
+     "about": "Stop a job.",
+     "gui": "YARN, Stop"
+    }
+   ]
+  },
+  {
+   "tool": "kafka",
+   "name": "Kafka",
+   "about": "Pass messages between programs. In Confluent images, leave out /opt/kafka/bin/ and .sh.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list",
+     "about": "List the topics.",
+     "gui": "Kafka topics"
+    },
+    {
+     "group": "Look",
+     "cmd": "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic practice",
+     "about": "Partitions and copies of a topic.",
+     "gui": "Click a topic"
+    },
+    {
+     "group": "Look",
+     "cmd": "/opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic practice --from-beginning --max-messages 10",
+     "about": "Read the first messages. It waits until there are 10; Ctrl+C stops it.",
+     "gui": "Click a topic"
+    },
+    {
+     "group": "Look",
+     "cmd": "/opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list",
+     "about": "List the groups of readers.",
+     "gui": "Kafka groups"
+    },
+    {
+     "group": "Look",
+     "cmd": "/opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group GROUP",
+     "about": "How far a group has read. LAG is what is still waiting.",
+     "gui": "Kafka groups"
+    },
+    {
+     "group": "Create and send",
+     "cmd": "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic practice --partitions 3 --replication-factor 1",
+     "about": "Make a topic.",
+     "gui": "Kafka topics"
+    },
+    {
+     "group": "Create and send",
+     "cmd": "echo 'hello' | /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic practice",
+     "about": "Send one message. Without echo, each line you type is a message.",
+     "gui": "Send a message"
+    },
+    {
+     "group": "Delete",
+     "cmd": "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic practice",
+     "about": "Delete a topic and its messages.",
+     "gui": "Delete topic"
+    }
+   ]
+  },
+  {
+   "tool": "flink",
+   "name": "Flink",
+   "about": "Process data the moment it arrives.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "flink list",
+     "about": "Running jobs with their ids.",
+     "gui": "Flink jobs"
+    },
+    {
+     "group": "Look",
+     "cmd": "flink list -a",
+     "about": "All jobs, also finished ones.",
+     "gui": "Flink jobs"
+    },
+    {
+     "group": "Run and stop",
+     "cmd": "flink run -d /opt/flink/examples/streaming/WordCount.jar",
+     "about": "Run an example job. -d gives the prompt back at once.",
+     "gui": ""
+    },
+    {
+     "group": "Run and stop",
+     "cmd": "flink cancel JOB_ID",
+     "about": "Stop a job. Put a real id in place of JOB_ID.",
+     "gui": "Flink jobs, Cancel"
+    }
+   ]
+  },
+  {
+   "tool": "flume",
+   "name": "Flume",
+   "about": "Collects streams of data and writes them into HDFS.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "flume-ng version",
+     "about": "Which version is this?",
+     "gui": ""
+    },
+    {
+     "group": "Look",
+     "cmd": "flume-ng help",
+     "about": "All options.",
+     "gui": ""
+    },
+    {
+     "group": "Run",
+     "cmd": "flume-ng agent --name AGENT --conf /opt/flume/conf --conf-file FILE",
+     "about": "Start an agent with a settings file. Put your own names in place of AGENT and FILE.",
+     "gui": "Flume shows the log"
+    }
+   ]
+  },
+  {
+   "tool": "airflow",
+   "name": "Airflow",
+   "about": "Runs workflows, called DAGs, on a schedule.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "airflow dags list",
+     "about": "List the workflows.",
+     "gui": "Airflow"
+    },
+    {
+     "group": "Look",
+     "cmd": "airflow dags list-runs -d DAG_ID",
+     "about": "Past runs of one workflow. Put a real name in place of DAG_ID.",
+     "gui": "Airflow"
+    },
+    {
+     "group": "Look",
+     "cmd": "airflow tasks list DAG_ID",
+     "about": "The steps of a workflow.",
+     "gui": "Airflow, click a run"
+    },
+    {
+     "group": "Run",
+     "cmd": "airflow dags trigger DAG_ID",
+     "about": "Run it now.",
+     "gui": "Run now"
+    },
+    {
+     "group": "Run",
+     "cmd": "airflow dags unpause DAG_ID",
+     "about": "Turn its schedule on. pause turns it off.",
+     "gui": "Turn on, Pause"
+    }
+   ]
+  },
+  {
+   "tool": "influxdb",
+   "name": "InfluxDB",
+   "about": "Stores measurements with their time.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "influx bucket list",
+     "about": "List the buckets, the places where data is stored.",
+     "gui": "InfluxDB"
+    },
+    {
+     "group": "Look",
+     "cmd": "influx query 'from(bucket: \"BUCKET\") |> range(start: -1h) |> limit(n: 5)'",
+     "about": "Read data of the last hour. Put a real name in place of BUCKET.",
+     "gui": "InfluxDB"
+    },
+    {
+     "group": "Look",
+     "cmd": "influx ping",
+     "about": "Is it answering?",
+     "gui": ""
+    }
+   ]
+  },
+  {
+   "tool": null,
+   "name": "Docker",
+   "about": "Every tool here runs in a container. Use these in PowerShell or your computer's own terminal, not inside a container.",
+   "rows": [
+    {
+     "group": "Look",
+     "cmd": "docker ps",
+     "about": "Running containers. Add -a for stopped ones too.",
+     "gui": "Containers"
+    },
+    {
+     "group": "Look",
+     "cmd": "docker logs --tail 50 namenode",
+     "about": "The last lines a container wrote.",
+     "gui": "Containers, Log"
+    },
+    {
+     "group": "Look",
+     "cmd": "docker stats --no-stream",
+     "about": "Memory and processor use.",
+     "gui": "Containers"
+    },
+    {
+     "group": "Work inside",
+     "cmd": "docker exec -it namenode bash",
+     "about": "Open a terminal in a container. Type exit to leave.",
+     "gui": "Terminal"
+    },
+    {
+     "group": "Work inside",
+     "cmd": "docker cp students.csv namenode:/tmp/",
+     "about": "Copy a file from your computer into a container.",
+     "gui": "Upload goes straight to HDFS"
+    },
+    {
+     "group": "Start and stop",
+     "cmd": "docker compose up -d namenode datanode",
+     "about": "Create and start containers. Run it in the docker folder.",
+     "gui": ""
+    },
+    {
+     "group": "Start and stop",
+     "cmd": "docker stop namenode datanode",
+     "about": "Stop containers. The data stays.",
+     "gui": "Containers, Stop"
+    },
+    {
+     "group": "Start and stop",
+     "cmd": "docker start namenode datanode",
+     "about": "Start them again.",
+     "gui": "Containers, Start"
+    }
+   ]
+  }
+ ]
+}

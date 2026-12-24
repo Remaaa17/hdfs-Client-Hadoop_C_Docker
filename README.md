@@ -1,43 +1,36 @@
-# Big Data Client
+# HDFS Client
 
-**One page in your browser for your whole big data stack in Docker.** Browse HDFS, query Hive and Spark, read Kafka messages, follow Flink, YARN and Airflow jobs, and open a terminal in any container, without remembering a single command.
+**Learn Hadoop HDFS by using it.** Do each step in a real terminal or with the mouse, see the command behind every click, and let the client check your work on your own HDFS.
 
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab)
 ![Docker](https://img.shields.io/badge/docker-required-2496ed)
 ![Hadoop 3.2.1](https://img.shields.io/badge/hadoop-3.2.1-f3c623)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-![The overview page, with arrows that explain each part](docs/images/01-overview.png)
+![The Learn HDFS page, with arrows that explain each part](docs/images/01-learn.png)
 
-**Contents:** [Features](#features) · [Quick start](#quick-start) · [Guided tour](#guided-tour) · [How it works](#how-it-works) · [Safety](#safety) · [Problems and fixes](#problems-and-fixes) · [For developers](#for-developers)
+**Contents:** [Who it is for](#who-it-is-for) · [Quick start](#quick-start) · [Your first lesson](#your-first-lesson) · [Guided tour](#guided-tour) · [Command cheat sheet](#command-cheat-sheet) · [Other tools](#other-tools) · [Problems and fixes](#problems-and-fixes) · [For developers](#for-developers)
 
-## Features
+## Who it is for
 
-| Area | Tools | What you can do |
-|---|---|---|
-| **Overview** | Docker | See what runs and its memory use, start and stop tools, read logs |
-| **Storage** | HDFS, HBase | Drag and drop upload, preview, download, move, permissions, a trash with restore; browse and edit HBase rows |
-| **Query** | Hive SQL, Spark SQL | Run and stop queries, query history, save results as CSV; Spark reads files in HDFS directly |
-| **Streaming** | Kafka, Flink, Flume | Read, search, watch and send messages; see how far each reader is; follow and cancel Flink jobs |
-| **Jobs** | Spark, YARN, Airflow | Run Python jobs, see progress and logs, start workflows |
-| **Dashboards** | Grafana, InfluxDB | Open dashboards, explore measurements, run Flux queries |
-| **Crypto pipeline** | All of them | A live map of the [Kraken vs Bybit project](https://github.com/Remaaa17/NTI_BigData_UseCase_-Lambda-architecture-pipeline) |
-| **Terminal** | Any container | Real terminals in tabs, with no time limit |
+- **Students** who meet HDFS for the first time and want to practise on something real.
+- **Teachers** who need the same exercises on every computer.
+- **Anyone** who uses HDFS in Docker and wants to browse, upload and organise files without typing.
 
-It also has a light and a dark theme.
+It works with your own HDFS containers. It is not tied to one project or data set.
 
 ## Quick start
 
-**You need** [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Python 3.9 or newer](https://www.python.org/downloads/) and 8 GB of memory (16 GB to run everything at once).
+**You need** [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Python 3.9 or newer](https://www.python.org/downloads/) and about 4 GB of free memory.
 
 **1. Get the code**
 
 ```powershell
-git clone https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker.git
+git clone -b learn-hdfs https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker.git
 cd hdfs-Client-Hadoop_C_Docker
 ```
 
-**2. Create the containers** (only the first time)
+**2. Create HDFS** (only the first time)
 
 ```powershell
 cd docker
@@ -46,13 +39,11 @@ docker compose up -d namenode datanode
 cd ..
 ```
 
-This starts HDFS. Add the names of other services to the same command when you need them, for example `kafka kafka-ui`, `spark-master spark-worker` or `hbase-master hbase-regionserver`. Before using Airflow, choose your own password in `.env`.
-
-Hive is in `docker-compose-full.yml`. Flink, Flume, InfluxDB and Grafana come with the [crypto project](https://github.com/Remaaa17/NTI_BigData_UseCase_-Lambda-architecture-pipeline). The client finds them by itself when they exist.
+Do you already have HDFS in Docker? Skip this step. The client looks for containers named `namenode` and `datanode`, also with a project name around them, such as `school-namenode-1`.
 
 **3. Start the client**
 
-Double-click `BigData_Client\run.bat`. The first start takes a minute because it installs three small packages. The page then opens at **http://localhost:8500**.
+Double-click `BigData_Client\run.bat`. The first start installs three small packages. The page then opens at **http://localhost:8500**.
 
 <details>
 <summary>On Mac or Linux</summary>
@@ -66,112 +57,124 @@ pip install -r requirements.txt
 python app.py
 ```
 
-The client was built for Windows and tested on Linux. It has not been tried on a Mac.
+The client is made for Windows. This way has not been tried on a Mac.
 </details>
+
+## Your first lesson
+
+Open **Learn HDFS**. Each step can be done in two ways, and both count:
+
+| | In the terminal | In the GUI |
+|---|---|---|
+| 1. Make a folder | `hdfs dfs -mkdir /practice` | HDFS files, then **New folder** |
+| 2. Add a file | `hdfs dfs -put students.csv /practice/` | Drop the file on the list |
+| 3. Read it | `hdfs dfs -cat /practice/students.csv` | Click its name |
+
+Press **Check** and the client looks at your HDFS to see if it worked. The eight lessons go from the first `ls` to permissions, blocks and copies:
+
+1. Look around
+2. Make folders
+3. Put files in and read them
+4. Copy, move and rename
+5. Measure space
+6. Permissions
+7. Blocks and copies
+8. Delete safely
+
+Most lessons end with **Your turn**: a task without the command, with the answer hidden until you ask. All lessons work inside `/practice`, so your other files are not touched. To start in the middle, press **Create the practice files**.
 
 ## Guided tour
 
-The arrows show what each part does. Click a picture to see it larger. The pictures use sample data.
+The arrows show what each part does. Click a picture to see it larger.
 
 ### 1. HDFS files
 
-Move through folders with the tree or the path, and drop files on the list to upload them. If a file with the same name exists, the client asks first.
+Move through folders, preview, upload, rename, move, change permissions and delete. The line under the buttons always shows the same action as a command.
 
-![HDFS files page with arrows](docs/images/02-hdfs-files.png)
+![HDFS files with arrows](docs/images/02-hdfs-files.png)
 
-Click a file name to look inside without downloading it:
+### 2. See the command while you work
 
-![File preview with arrows](docs/images/03-hdfs-preview.png)
+Every form writes its command as you type, so the GUI teaches the terminal.
 
-### 2. HDFS trash
+![The New folder form with arrows](docs/images/03-command-in-form.png)
 
-Files you delete or replace come here first, so a mistake is not the end.
+### 3. Command guide
 
-![HDFS trash page with arrows](docs/images/04-hdfs-trash.png)
+Commands for HDFS and ten other tools, each with a short explanation. **Open in terminal** types the command in the right container and leaves Enter to you.
 
-### 3. HBase tables
+![The command guide with arrows](docs/images/04-command-guide.png)
 
-Read rows, jump to a key and change values without the HBase shell.
+### 4. HDFS trash
 
-![HBase page with arrows](docs/images/05-hbase.png)
+Files you delete in the GUI come here first. In the terminal, `-rm` deletes for good unless trash is on in Hadoop's settings.
 
-### 4. Hive SQL and Spark SQL
+![HDFS trash with arrows](docs/images/05-hdfs-trash.png)
 
-Both pages work the same way. Spark SQL can also read a file in HDFS directly:
+### 5. Terminal
 
-```sql
-SELECT * FROM parquet.`hdfs://namenode:9000/path/to/file.parquet` LIMIT 100
-```
+A real terminal in any running container, in tabs.
 
-![Hive SQL page with arrows](docs/images/06-hive-sql.png)
+![The terminal with arrows](docs/images/06-terminal.png)
 
-### 5. Kafka
+### 6. Containers
 
-Reading messages here does not change the position of your own consumers.
+See what runs, start and stop it, and read its log.
 
-![Kafka topic page with arrows](docs/images/07-kafka.png)
+![The containers page with arrows](docs/images/07-containers.png)
 
-### 6. Jobs: YARN, Spark, Flink and Airflow
+## Command cheat sheet
 
-Each tool has its own page with its jobs, their state and their logs.
+| To do this | In the terminal | In the GUI |
+|---|---|---|
+| List a folder | `hdfs dfs -ls /practice` | HDFS files |
+| Make folders | `hdfs dfs -mkdir -p /practice/data` | New folder |
+| Upload | `hdfs dfs -put /tmp/a.csv /practice/` | Upload, or drop the file |
+| Download | `hdfs dfs -get /practice/a.csv /tmp/` | Download |
+| Read a file | `hdfs dfs -cat /practice/a.csv` | Click its name |
+| Copy | `hdfs dfs -cp /practice/a.csv /practice/b.csv` | Terminal only |
+| Move or rename | `hdfs dfs -mv /practice/b.csv /practice/c.csv` | Move, Rename |
+| Delete | `hdfs dfs -rm /practice/c.csv` | Delete, which can be undone |
+| Permissions | `hdfs dfs -chmod 640 /practice/a.csv` | Access |
+| Size of a folder | `hdfs dfs -du -h /practice` | Below the file list |
+| Free space | `hdfs dfs -df -h /` | Top of the page |
+| Blocks of a file | `hdfs fsck /practice/a.csv -files -blocks` | Terminal only |
 
-![YARN page with arrows](docs/images/10-jobs.png)
+`/tmp` here is the container's own disk. To bring a file there from your computer: `docker cp a.csv namenode:/tmp/`.
 
-### 7. InfluxDB
+## Other tools
 
-![InfluxDB page with arrows](docs/images/11-influxdb.png)
+HDFS is all you need. If your computer also has containers for **Hive, HBase, Spark, YARN, Kafka, Flink, Flume, Airflow, InfluxDB or Grafana**, their pages appear in the menu by themselves. The command guide covers all of them except Grafana, which has its own page.
 
-### 8. Crypto pipeline
-
-The whole project on one map, checked every 30 seconds. Moving lines carry live data.
-
-![Crypto pipeline page with arrows](docs/images/08-pipeline.png)
-
-### 9. Terminal
-
-![Terminal page with arrows](docs/images/09-terminal.png)
-
-### Dark theme
-
-Use **Light or dark** at the bottom of the menu.
-
-![The overview page in the dark theme](docs/images/dark-theme.png)
+To add one, name it in the `docker` folder, for example `docker compose up -d kafka kafka-ui` or `spark-master spark-worker`. Hive is in `docker-compose-full.yml`. Before using Airflow, choose your own password in `.env`.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    B[Your browser] <--> A[Big Data Client<br/>Python, port 8500]
-    A -->|docker command| C[Kafka, Hive, HBase, Spark,<br/>InfluxDB, Airflow, terminals]
-    A -->|web API| D[HDFS NameNode, Flink,<br/>YARN, Spark status]
+    B[Your browser] <--> A[HDFS Client<br/>Python, port 8500]
+    A -->|web API| N[NameNode:<br/>names, folders, checks]
+    A -->|docker command| C[Containers:<br/>terminals and file contents]
 ```
-
-- The client runs on your computer and uses the `docker` command you already have. Nothing is installed in your containers.
-- It finds containers by name and reads their ports from Docker, so it works with every setup in the `docker` folder and with the crypto project.
-- HDFS file contents travel through the NameNode container, so uploads work without changing the Windows hosts file.
-
-More detail: [design notes](BigData_Client/docs/DESIGN.md).
-
-## Safety
 
 - **Only your computer can open the page.** Do not put it on a server: whoever opens it controls your containers.
 - **It never creates or removes containers.** It only starts and stops the ones you have.
 - **An upload is checked before it gets its name.** An interrupted upload leaves nothing behind.
-- **Deleting asks first.** HBase tables and Kafka topics have no trash, so you must type their name.
-- **Passwords are never shown.** Tools that need one use the settings inside their own container.
+
+More detail: [design notes](BigData_Client/docs/DESIGN.md).
 
 ## Problems and fixes
 
 | What you see | What to do |
 |---|---|
 | "Docker is not running" | Open Docker Desktop and wait until it says running |
-| A tool shows "No container" | Create it: `docker compose up -d <service>` in the `docker` folder |
-| "Another program or container already uses the same port" | Stop the other one. The course lab and the crypto project share names and ports, so run one at a time |
+| "HDFS has no container" | Do step 2 of the [quick start](#quick-start) |
 | "HDFS does not answer yet" or safe mode | Wait about a minute after starting it |
-| Hive does not connect | HiveServer2 can need several minutes for its first start. Check its log on the Overview page |
-| Flink has no jobs after a restart | Flink forgets its jobs. For the crypto project, use the Start button on the Flink page |
-| Docker is almost out of memory | Stop the tools you do not need on the Overview page |
-| Port 8500 is already used | Run `run.bat --port 8501` |
+| A command takes several seconds | This is normal: each `hdfs` command starts a Java program. Stop tools you do not need on the Containers page |
+| `mkdir: File exists` | You already have the folder. Go to the next step |
+| `put: File exists` | Add `-f` after `-put` to replace the file |
+| `ls: No such file or directory` | HDFS paths start with `/`. Check the spelling with `hdfs dfs -ls /` |
+| Another program uses the same port | Stop it, or start the client with `run.bat --port 8501` |
 
 ## For developers
 
@@ -180,27 +183,30 @@ More detail: [design notes](BigData_Client/docs/DESIGN.md).
 │   ├── run.bat            starts it on Windows
 │   ├── app.py             web server and addresses
 │   ├── bdc/               one file for each tool
+│   │   └── lessons.json   the lessons and the command guide
 │   ├── static/            the pages, no build step
 │   └── tests/
 ├── docker/                containers for the tools
 ├── docs/images/           pictures in this guide
-└── HDFS_Client/           version 2, the desktop app for HDFS only
+└── HDFS_Client/           version 2, the desktop app
 ```
+
+**Add a lesson** by editing `bdc/lessons.json`; no code is needed. A step has a text, a command, how to do it in the GUI, and a check such as `{"file": "/practice/data/students.csv"}`.
 
 ```bash
 cd BigData_Client
 pip install -r requirements.txt pytest
-pytest tests/test_units.py                  # no Docker needed
-BDC_BENCH=1 pytest tests/test_bench.py      # needs all the containers running
+pytest tests/test_units.py                            # no Docker needed
+BDC_BENCH=1 pytest tests/test_bench.py -k lesson      # runs every lesson on your HDFS
 ```
 
-**How it was tested.** HDFS file commands, Spark and the terminals were tested on real software, and Hive SQL on Spark's Hive-compatible server. The HDFS web API, Kafka, HBase, Flink, YARN, InfluxDB and Airflow pages were tested with stand-ins. If something behaves differently on your computer, please [open an issue](https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/issues).
+**What was tested** (December 2026, Windows 11, Hadoop 3.2.1): every command in the eight lessons, and the Hive, HBase and YARN commands in the guide, on real containers. The commands for Spark, Kafka, Flink, Flume, Airflow and InfluxDB were only partly tried.
 
 **Built with** Python, [Flask](https://flask.palletsprojects.com), plain JavaScript and [xterm.js](https://xtermjs.org).
 
 ## Versions
 
-- **3.0** (December 2026): new client in the browser, for all the tools instead of HDFS only. Added the missing settings files that the containers need to start.
+- **3.0** (December 2026): new client in the browser, with lessons, a command guide and pages for other tools.
 - **2.0:** desktop app with a terminal and themes. Still here in [HDFS_Client](HDFS_Client/README.md).
 - **1.0:** first HDFS file browser.
 

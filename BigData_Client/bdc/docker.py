@@ -27,7 +27,7 @@ def explain(err):
                               "docker daemon is not running", "pipe/docker")):
         return "Docker is not running. Open Docker Desktop, wait until it says running, then try again."
     if "is not running" in low:
-        return "This container is stopped. Start it on the Overview page."
+        return "This container is stopped. Start it on the Containers page."
     if "port is already allocated" in low or "ports are not available" in low:
         return "Another program or container already uses the same port. Stop it first. Docker said: " + err.strip()
     return err.strip()
@@ -83,30 +83,32 @@ def last_lines(s, n=6):
 
 # ---------- containers ----------
 
-_cache = {"at": 0.0, "value": None}
+_cache = {"until": 0.0, "value": None}
 _lock = threading.Lock()
 
 
 def forget():
-    _cache["at"] = 0.0
+    _cache["until"] = 0.0
 
 
 def containers():
-    """All containers by name, running or not. Remembered for two seconds."""
+    """All containers by name, running or not. Remembered for two seconds, or longer when Docker is slow."""
     with _lock:
-        if _cache["value"] is not None and time.monotonic() - _cache["at"] < 2:
+        if _cache["value"] is not None and time.monotonic() < _cache["until"]:
             return _cache["value"]
-        code, out, err = run(["ps", "-aq"], 20)
+        start = time.monotonic()
+        code, out, err = run(["ps", "-aq"], 60)
         if code != 0:
             raise ToolError(explain(err), 503)
         found, ids = {}, text(out).split()
         if ids:
-            code, out, err = run(["inspect", *ids], 30)
+            code, out, err = run(["inspect", *ids], 60)
             # a container removed between the two calls gives code 1 with the others still listed
             for c in json.loads(text(out) or "[]"):
                 item = describe(c)
                 found[item["name"]] = item
-        _cache.update(at=time.monotonic(), value=found)
+        now = time.monotonic()
+        _cache.update(until=now + min(30, max(2, 2 * (now - start))), value=found)
         return found
 
 

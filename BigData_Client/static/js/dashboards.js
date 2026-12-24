@@ -3,16 +3,15 @@ import { h, fill, api, act, button, head, grid, waiting, store, num } from "./ui
 export async function grafana(box, ctx) {
   const g = await api("grafana");
   if (!ctx.alive()) return;
-  fill(box, head("Grafana", "Dashboards open in their own tab. The login is in the crypto project's .env file.", g.web && h("a.button", { href: g.web, target: "_blank", rel: "noopener" }, "Open Grafana")),
-    !g.running && ctx.problem({ message: "Grafana is not running.", status: 409 }),
-    h("div.panel", g.dashboards.length ? g.dashboards.map(d => h("div.tool", { style: "grid-template-columns:minmax(0,1fr) auto" }, h("div", h("b", d.title), h("div.dim", d.about || `${d.panels} panels`)), d.url ? h("a.button", { href: d.url, target: "_blank", rel: "noopener" }, "Open") : h("span"))) : h("div.empty", "No dashboard files were found in BigDataP/grafana.")));
+  fill(box, head("Grafana", "Draws dashboards. It opens in its own tab and asks for its own login.", g.web && h("a.button", { href: g.web, target: "_blank", rel: "noopener" }, "Open Grafana")),
+    !g.running && ctx.problem({ message: "Grafana is not running.", status: 409 }));
 }
 
 export async function influx(box, ctx) {
   const bucket = h("select", { ariaLabel: "Bucket" }), names = h("div", waiting("Loading…")), out = h("div.stack");
   const text = h("textarea", { rows: 7, spellcheck: false, ariaLabel: "Flux query", value: store("flux") || "", placeholder: "Choose a measurement on the left, or write Flux here. Ctrl+Enter runs it.", onkeydown: e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } } });
   const go = button("Run", () => run(), "main");
-  fill(box, head("InfluxDB", "The live numbers from Flink and the results from Spark."), h("div.split", h("div.panel.pad.stack", h("label.field", "Bucket", bucket), h("h3", "Measurements"), names), h("div.stack", text, h("div.row", go), out)));
+  fill(box, head("InfluxDB", "Measurements with their time."), h("div.split", h("div.panel.pad.stack", h("label.field", "Bucket", bucket), h("h3", "Measurements"), names), h("div.stack", text, h("div.row", go), out)));
   async function run() {
     store("flux", text.value); fill(out, waiting("Asking InfluxDB…"));
     const r = await act(go, () => api("influx/query", { query: text.value }));
@@ -26,7 +25,7 @@ export async function influx(box, ctx) {
   bucket.onchange = measurements;
   const all = await api("influx/buckets");
   if (!ctx.alive()) return;
-  fill(bucket, all.map(b => h("option", { selected: b === "crypto-realtime" }, b)));
+  fill(bucket, all.map(b => h("option", b)));
   await measurements();
 }
 
