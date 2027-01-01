@@ -9,7 +9,26 @@
 
 ![The overview page, with arrows that explain each part](docs/images/01-overview.png)
 
-**Contents:** [Features](#features) · [Quick start](#quick-start) · [Guided tour](#guided-tour) · [How it works](#how-it-works) · [Safety](#safety) · [Problems and fixes](#problems-and-fixes) · [For developers](#for-developers)
+**Contents:** [Video and presentation](#video-and-presentation) · [Two versions](#two-versions) · [Features](#features) · [Quick start](#quick-start) · [Guided tour](#guided-tour) · [How it works](#how-it-works) · [Safety](#safety) · [Problems and fixes](#problems-and-fixes) · [For developers](#for-developers)
+
+## Video and presentation
+
+[![Preview of the demo video](docs/video/preview.gif)](docs/video/HDFS_Client_demo.mp4)
+
+**[Watch the demo video](docs/video/HDFS_Client_demo.mp4)** (2 minutes, with music). It shows how a click becomes a real command, both versions, and the next step. It was filmed on a demo setup that replays prices recorded by the crypto project.
+
+[![Four slides of the presentation](docs/images/presentation.jpg)](presentation/slides.pdf)
+
+**[Open the presentation](presentation/slides.pdf)** (13 slides, PDF). For the animated version with speaker notes, download this repository and open `presentation/index.html` in a browser. The arrow keys change slides.
+
+## Two versions
+
+| | The project client | The guide |
+|---|---|---|
+| **For** | Running the [Kraken vs Bybit pipeline](https://github.com/Remaaa17/NTI_BigData_UseCase_-Lambda-architecture-pipeline) | People who are starting big data |
+| **Opens on** | All the tools and their memory | HDFS lessons |
+| **Only here** | Live pipeline map, starts every part in order | 8 lessons with 32 steps, checks, and the command behind each click |
+| **Branch** | `main`, this page | [`learn-hdfs`](https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/tree/learn-hdfs) |
 
 ## Features
 
@@ -183,7 +202,8 @@ More detail: [design notes](BigData_Client/docs/DESIGN.md).
 │   ├── static/            the pages, no build step
 │   └── tests/
 ├── docker/                containers for the tools
-├── docs/images/           pictures in this guide
+├── docs/                  pictures and the demo video
+├── presentation/          slides as a web page and a PDF
 └── HDFS_Client/           version 2, the desktop app for HDFS only
 ```
 
