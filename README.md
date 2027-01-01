@@ -13,9 +13,9 @@
 
 ## Video and presentation
 
-[![Preview of the demo video](docs/video/preview.gif)](https://cdn.jsdelivr.net/gh/Remaaa17/hdfs-Client-Hadoop_C_Docker@f337fb93171b/docs/video/HDFS_Client_demo.mp4)
+[![Preview of the demo video](docs/video/preview.gif)](https://cdn.jsdelivr.net/gh/Remaaa17/hdfs-Client-Hadoop_C_Docker@13ae1dfbecb6/docs/video/HDFS_Client_demo.mp4)
 
-**[Watch the demo video](https://cdn.jsdelivr.net/gh/Remaaa17/hdfs-Client-Hadoop_C_Docker@f337fb93171b/docs/video/HDFS_Client_demo.mp4)** (2 minutes 25 seconds, with music). It shows how a click becomes a real command, both versions, and the next step. It was filmed on a demo setup that replays prices recorded by the crypto project.
+**[Watch the demo video](https://cdn.jsdelivr.net/gh/Remaaa17/hdfs-Client-Hadoop_C_Docker@13ae1dfbecb6/docs/video/HDFS_Client_demo.mp4)** (2 minutes 8 seconds, with music). It opens with the problem, eleven tools and eleven terminals, and how one browser page solves it. Then it shows how a click becomes a real command, both versions, and the next step. [Arabic subtitles](docs/video/HDFS_Client_demo_arabic.srt).
 
 [![Four slides of the presentation](docs/images/presentation.jpg)](presentation/slides.pdf)
 
