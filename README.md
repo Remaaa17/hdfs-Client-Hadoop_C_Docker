@@ -9,7 +9,17 @@
 
 ![The Learn HDFS page, with arrows that explain each part](docs/images/01-learn.png)
 
-**Contents:** [Who it is for](#who-it-is-for) · [Quick start](#quick-start) · [Your first lesson](#your-first-lesson) · [Guided tour](#guided-tour) · [Command cheat sheet](#command-cheat-sheet) · [Other tools](#other-tools) · [Problems and fixes](#problems-and-fixes) · [For developers](#for-developers)
+**Contents:** [Video and presentation](#video-and-presentation) · [Who it is for](#who-it-is-for) · [Quick start](#quick-start) · [Your first lesson](#your-first-lesson) · [Guided tour](#guided-tour) · [Command cheat sheet](#command-cheat-sheet) · [Other tools](#other-tools) · [Problems and fixes](#problems-and-fixes) · [For developers](#for-developers)
+
+## Video and presentation
+
+[![Preview of the demo video](https://raw.githubusercontent.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/main/docs/video/preview.gif)](https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/blob/main/docs/video/HDFS_Client_demo.mp4)
+
+**[Watch the demo video](https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/blob/main/docs/video/HDFS_Client_demo.mp4)** (2 minutes, with music). It shows how a click becomes a real command, both versions, and the next step. It was filmed on a demo setup that replays prices recorded by the crypto project.
+
+[![Four slides of the presentation](https://raw.githubusercontent.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/main/docs/images/presentation.jpg)](https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/blob/main/presentation/slides.pdf)
+
+**[Open the presentation](https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/blob/main/presentation/slides.pdf)** (13 slides, PDF). The animated version is in the [main branch](https://github.com/Remaaa17/hdfs-Client-Hadoop_C_Docker/tree/main/presentation), with the client for the crypto project.
 
 ## Who it is for
 
